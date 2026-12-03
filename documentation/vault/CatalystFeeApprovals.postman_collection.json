@@ -1,0 +1,953 @@
+{
+  "info": {
+    "name": "Operation Portal - Catalyst Fee Approvals",
+    "description": "Set baseUrl to the Operation Portal API base URL without a trailing slash. In a local Postman environment, set requesterAccessKey, requesterSecretKey, approverAccessKey, and approverSecretKey for two distinct authorized users. The collection signs each request using those credentials. Run a Request endpoint first to capture its approvalRequestId, then send its matching Process endpoint. Set approvalAction to APPROVED or REJECTED. Sample entity IDs and policy settings are placeholders.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const url = new URL(pm.variables.replaceIn(pm.request.url.toString()));",
+          "const role = url.pathname.split('/').pop().startsWith('process') ? 'approver' : 'requester';",
+          "const accessKey = pm.variables.get(role + 'AccessKey');",
+          "const secretKey = pm.variables.get(role + 'SecretKey');",
+          "if (!accessKey || !secretKey) {",
+          "    throw new Error('Set the ' + role + ' access key and secret key in your local Postman environment.');",
+          "}",
+          "",
+          "const encoder = new TextEncoder();",
+          "const hex = bytes => Array.from(new Uint8Array(bytes), byte => byte.toString(16).padStart(2, '0')).join('').toUpperCase();",
+          "const body = pm.variables.replaceIn(pm.request.body.raw) || '<BLANK>';",
+          "const payloadHash = hex(await crypto.subtle.digest('SHA-256', encoder.encode(body)));",
+          "const signingInput = [pm.request.method, url.pathname, payloadHash].join('|');",
+          "const key = await crypto.subtle.importKey('raw', encoder.encode(secretKey), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);",
+          "const signature = hex(await crypto.subtle.sign('HMAC', key, encoder.encode(signingInput)));",
+          "pm.request.headers.upsert({ key: 'X-ACCESS-KEY', value: accessKey });",
+          "pm.request.headers.upsert({ key: 'X-AUTH-HEADER', value: signature });"
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "pm.test('Returns HTTP 200 and a string approvalRequestId', function () {",
+          "    pm.response.to.have.status(200);",
+          "    pm.expect(pm.response.json().approvalRequestId).to.be.a('string').and.match(/^\\d+$/);",
+          "});"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": ""
+    },
+    {
+      "key": "approvalAction",
+      "value": "APPROVED"
+    },
+    {
+      "key": "scenarioCreationApprovalRequestId",
+      "value": ""
+    },
+    {
+      "key": "scenarioActivationApprovalRequestId",
+      "value": ""
+    },
+    {
+      "key": "scenarioDeactivationApprovalRequestId",
+      "value": ""
+    },
+    {
+      "key": "feePolicyCreationApprovalRequestId",
+      "value": ""
+    },
+    {
+      "key": "feePolicyScheduleRemovalApprovalRequestId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Scenario Creation",
+      "item": [
+        {
+          "name": "Request Scenario Creation Approval",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const id = pm.response.json().approvalRequestId;",
+                  "    if (typeof id === 'string' && /^\\d+$/.test(id)) {",
+                  "        pm.collectionVariables.set('scenarioCreationApprovalRequestId', id);",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currency\": \"MMK\",\n  \"name\": \"Domestic Transfers\",\n  \"description\": \"Fee scenario for domestic transfers\",\n  \"scenarioName\": \"Domestic Transfers\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/secured/catalyst/requestScenarioCreationApproval",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "secured",
+                "catalyst",
+                "requestScenarioCreationApproval"
+              ]
+            },
+            "description": "Currency and name are required. Description is optional."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"currency\": \"MMK\",\n  \"name\": \"Domestic Transfers\",\n  \"description\": \"Fee scenario for domestic transfers\",\n  \"scenarioName\": \"Domestic Transfers\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/secured/catalyst/requestScenarioCreationApproval",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "secured",
+                    "catalyst",
+                    "requestScenarioCreationApproval"
+                  ]
+                },
+                "description": "Currency and name are required. Description is optional."
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"approvalRequestId\": \"789\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Process Scenario Creation Approval",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"approvalRequestId\": \"{{scenarioCreationApprovalRequestId}}}\",\n  \"action\": \"{{approvalAction}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/secured/catalyst/processScenarioCreationApproval",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "secured",
+                "catalyst",
+                "processScenarioCreationApproval"
+              ]
+            },
+            "description": "Run after the matching request. Use APPROVED or REJECTED."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"approvalRequestId\": \"{{scenarioCreationApprovalRequestId}}}\",\n  \"action\": \"{{approvalAction}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/secured/catalyst/processScenarioCreationApproval",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "secured",
+                    "catalyst",
+                    "processScenarioCreationApproval"
+                  ]
+                },
+                "description": "Run after the matching request. Use APPROVED or REJECTED."
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"approvalRequestId\": \"789\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Scenario Activation",
+      "item": [
+        {
+          "name": "Request Scenario Activation Approval",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const id = pm.response.json().approvalRequestId;",
+                  "    if (typeof id === 'string' && /^\\d+$/.test(id)) {",
+                  "        pm.collectionVariables.set('scenarioActivationApprovalRequestId', id);",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"scenarioId\": 123,\n  \"scenarioName\": \"Domestic Transfers\",\n  \"currency\": \"MMK\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/secured/catalyst/requestScenarioActivationApproval",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "secured",
+                "catalyst",
+                "requestScenarioActivationApproval"
+              ]
+            },
+            "description": "Replace scenarioId with a numeric scenario ID."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"scenarioId\": 123,\n  \"scenarioName\": \"Domestic Transfers\",\n  \"currency\": \"MMK\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/secured/catalyst/requestScenarioActivationApproval",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "secured",
+                    "catalyst",
+                    "requestScenarioActivationApproval"
+                  ]
+                },
+                "description": "Replace scenarioId with a numeric scenario ID."
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"approvalRequestId\": \"789\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Process Scenario Activation Approval",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"approvalRequestId\": \"{{scenarioActivationApprovalRequestId}}}\",\n  \"action\": \"{{approvalAction}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/secured/catalyst/processScenarioActivationApproval",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "secured",
+                "catalyst",
+                "processScenarioActivationApproval"
+              ]
+            },
+            "description": "Run after the matching request. Use APPROVED or REJECTED."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"approvalRequestId\": \"{{scenarioActivationApprovalRequestId}}}\",\n  \"action\": \"{{approvalAction}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/secured/catalyst/processScenarioActivationApproval",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "secured",
+                    "catalyst",
+                    "processScenarioActivationApproval"
+                  ]
+                },
+                "description": "Run after the matching request. Use APPROVED or REJECTED."
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"approvalRequestId\": \"789\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Scenario Deactivation",
+      "item": [
+        {
+          "name": "Request Scenario Deactivation Approval",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const id = pm.response.json().approvalRequestId;",
+                  "    if (typeof id === 'string' && /^\\d+$/.test(id)) {",
+                  "        pm.collectionVariables.set('scenarioDeactivationApprovalRequestId', id);",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"scenarioId\": 123,\n  \"scenarioName\": \"Domestic Transfers\",\n  \"currency\": \"MMK\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/secured/catalyst/requestScenarioDeactivationApproval",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "secured",
+                "catalyst",
+                "requestScenarioDeactivationApproval"
+              ]
+            },
+            "description": "Replace scenarioId with a numeric scenario ID."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"scenarioId\": 123,\n  \"scenarioName\": \"Domestic Transfers\",\n  \"currency\": \"MMK\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/secured/catalyst/requestScenarioDeactivationApproval",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "secured",
+                    "catalyst",
+                    "requestScenarioDeactivationApproval"
+                  ]
+                },
+                "description": "Replace scenarioId with a numeric scenario ID."
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"approvalRequestId\": \"789\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Process Scenario Deactivation Approval",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"approvalRequestId\": \"{{scenarioDeactivationApprovalRequestId}}}\",\n  \"action\": \"{{approvalAction}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/secured/catalyst/processScenarioDeactivationApproval",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "secured",
+                "catalyst",
+                "processScenarioDeactivationApproval"
+              ]
+            },
+            "description": "Run after the matching request. Use APPROVED or REJECTED."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"approvalRequestId\": \"{{scenarioDeactivationApprovalRequestId}}}\",\n  \"action\": \"{{approvalAction}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/secured/catalyst/processScenarioDeactivationApproval",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "secured",
+                    "catalyst",
+                    "processScenarioDeactivationApproval"
+                  ]
+                },
+                "description": "Run after the matching request. Use APPROVED or REJECTED."
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"approvalRequestId\": \"789\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Fee Policy Creation",
+      "item": [
+        {
+          "name": "Request Fee Policy Creation Approval",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const id = pm.response.json().approvalRequestId;",
+                  "    if (typeof id === 'string' && /^\\d+$/.test(id)) {",
+                  "        pm.collectionVariables.set('feePolicyCreationApprovalRequestId', id);",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"scenarioId\": 123,\n  \"splitInfoList\": [\n    {\n      \"role\": \"HUB\",\n      \"type\": \"FIXED\",\n      \"value\": 100,\n      \"isRemainderRecipient\": true\n    }\n  ],\n  \"policyInfo\": {\n    \"name\": \"Domestic Transfer Fee\",\n    \"transactionCurrency\": \"MMK\",\n    \"formulaInfoList\": [\n      {\n        \"name\": \"Base tier\",\n        \"amountGte\": 0,\n        \"type\": \"FIXED\",\n        \"value\": 100,\n        \"rounding\": \"HALF_UP\",\n        \"feeSplitSetId\": null\n      }\n    ]\n  },\n  \"effectiveAt\": \"1893456000\",\n  \"scenarioName\": \"Domestic Transfers\",\n  \"currency\": \"MMK\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/secured/catalyst/requestFeePolicyCreationApproval",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "secured",
+                "catalyst",
+                "requestFeePolicyCreationApproval"
+              ]
+            },
+            "description": "Replace the scenario ID and use role, type, and rounding values supported by your Catalyst deployment. effectiveAt is a Unix epoch seconds string. Both lists must be nonempty. A null feeSplitSetId uses the split set created during approval."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"scenarioId\": 123,\n  \"splitInfoList\": [\n    {\n      \"role\": \"HUB\",\n      \"type\": \"FIXED\",\n      \"value\": 100,\n      \"isRemainderRecipient\": true\n    }\n  ],\n  \"policyInfo\": {\n    \"name\": \"Domestic Transfer Fee\",\n    \"transactionCurrency\": \"MMK\",\n    \"formulaInfoList\": [\n      {\n        \"name\": \"Base tier\",\n        \"amountGte\": 0,\n        \"type\": \"FIXED\",\n        \"value\": 100,\n        \"rounding\": \"HALF_UP\",\n        \"feeSplitSetId\": null\n      }\n    ]\n  },\n  \"effectiveAt\": \"1893456000\",\n  \"scenarioName\": \"Domestic Transfers\",\n  \"currency\": \"MMK\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/secured/catalyst/requestFeePolicyCreationApproval",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "secured",
+                    "catalyst",
+                    "requestFeePolicyCreationApproval"
+                  ]
+                },
+                "description": "Replace the scenario ID and use role, type, and rounding values supported by your Catalyst deployment. effectiveAt is a Unix epoch seconds string. Both lists must be nonempty. A null feeSplitSetId uses the split set created during approval."
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"approvalRequestId\": \"789\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Process Fee Policy Creation Approval",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"approvalRequestId\": \"{{feePolicyCreationApprovalRequestId}}}\",\n  \"action\": \"{{approvalAction}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/secured/catalyst/processFeePolicyCreationApproval",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "secured",
+                "catalyst",
+                "processFeePolicyCreationApproval"
+              ]
+            },
+            "description": "Run after the matching request. Use APPROVED or REJECTED."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"approvalRequestId\": \"{{feePolicyCreationApprovalRequestId}}}\",\n  \"action\": \"{{approvalAction}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/secured/catalyst/processFeePolicyCreationApproval",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "secured",
+                    "catalyst",
+                    "processFeePolicyCreationApproval"
+                  ]
+                },
+                "description": "Run after the matching request. Use APPROVED or REJECTED."
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"approvalRequestId\": \"789\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Fee Policy Schedule Removal",
+      "item": [
+        {
+          "name": "Request Fee Policy Schedule Removal Approval",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const id = pm.response.json().approvalRequestId;",
+                  "    if (typeof id === 'string' && /^\\d+$/.test(id)) {",
+                  "        pm.collectionVariables.set('feePolicyScheduleRemovalApprovalRequestId', id);",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"scenarioId\": 123,\n  \"policyScheduleId\": 456,\n  \"scenarioName\": \"Domestic Transfers\",\n  \"currency\": \"MMK\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/secured/catalyst/requestFeePolicyScheduleRemovalApproval",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "secured",
+                "catalyst",
+                "requestFeePolicyScheduleRemovalApproval"
+              ]
+            },
+            "description": "Replace scenarioId and policyScheduleId with numeric IDs."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"scenarioId\": 123,\n  \"policyScheduleId\": 456,\n  \"scenarioName\": \"Domestic Transfers\",\n  \"currency\": \"MMK\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/secured/catalyst/requestFeePolicyScheduleRemovalApproval",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "secured",
+                    "catalyst",
+                    "requestFeePolicyScheduleRemovalApproval"
+                  ]
+                },
+                "description": "Replace scenarioId and policyScheduleId with numeric IDs."
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"approvalRequestId\": \"789\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Process Fee Policy Schedule Removal Approval",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"approvalRequestId\": \"{{feePolicyScheduleRemovalApprovalRequestId}}}\",\n  \"action\": \"{{approvalAction}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/secured/catalyst/processFeePolicyScheduleRemovalApproval",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "secured",
+                "catalyst",
+                "processFeePolicyScheduleRemovalApproval"
+              ]
+            },
+            "description": "Run after the matching request. Use APPROVED or REJECTED."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"approvalRequestId\": \"{{feePolicyScheduleRemovalApprovalRequestId}}}\",\n  \"action\": \"{{approvalAction}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/secured/catalyst/processFeePolicyScheduleRemovalApproval",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "secured",
+                    "catalyst",
+                    "processFeePolicyScheduleRemovalApproval"
+                  ]
+                },
+                "description": "Run after the matching request. Use APPROVED or REJECTED."
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"approvalRequestId\": \"789\"\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

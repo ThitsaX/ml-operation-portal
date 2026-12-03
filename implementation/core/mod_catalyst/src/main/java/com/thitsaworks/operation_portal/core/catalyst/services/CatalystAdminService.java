@@ -1,0 +1,79 @@
+/*
+ * Copyright (c) 2024-2026 ThitsaWorks Pte. Ltd.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.thitsaworks.operation_portal.core.catalyst.services;
+
+import com.thitsaworks.operation_portal.core.catalyst.api.fee.AddPolicySchedule;
+import com.thitsaworks.operation_portal.core.catalyst.api.fee.CreateFeePolicy;
+import com.thitsaworks.operation_portal.core.catalyst.api.fee.CreateFeeSplitSet;
+import com.thitsaworks.operation_portal.core.catalyst.api.fee.CreateScenario;
+import com.thitsaworks.operation_portal.core.catalyst.api.fee.DisableScenario;
+import com.thitsaworks.operation_portal.core.catalyst.api.fee.EnableScenario;
+import com.thitsaworks.operation_portal.core.catalyst.api.fee.GetCurrentFeePolicy;
+import com.thitsaworks.operation_portal.core.catalyst.api.fee.GetFeePolicies;
+import com.thitsaworks.operation_portal.core.catalyst.api.fee.GetPolicySchedules;
+import com.thitsaworks.operation_portal.core.catalyst.api.fee.GetScenarios;
+import com.thitsaworks.operation_portal.core.catalyst.api.fee.RemovePolicySchedule;
+import com.thitsaworks.operation_portal.core.catalyst.api.fee.TemplatizeFeePolicy;
+import retrofit2.Call;
+import retrofit2.http.Body;
+import retrofit2.http.GET;
+import retrofit2.http.POST;
+import retrofit2.http.Query;
+
+import java.util.List;
+
+public interface CatalystAdminService {
+
+    @GET("/scenarios")
+    Call<GetScenarios.Response> getScenarios(@Query("active") String active,
+                                             @Query("page") Integer page,
+                                             @Query("pageSize") Integer pageSize);
+
+    @GET("/scenarios/get-current-fee-policy")
+    Call<GetCurrentFeePolicy.Response> getCurrentFeePolicy(@Query("scenarioId") String scenarioId);
+
+    @GET("/scenarios/get-schedules")
+    Call<GetPolicySchedules.Response> getPolicySchedules(@Query("scenarioId") String scenarioId,
+                                                         @Query("page") Integer page,
+                                                         @Query("pageSize") Integer pageSize);
+
+    @GET("/fee-policies")
+    Call<List<GetFeePolicies.Response>> getFeePolicies(@Query("currency") String currency);
+
+    @POST("/fee-splits/create")
+    Call<CreateFeeSplitSet.Response> createFeeSplitSet(@Body CreateFeeSplitSet.Request request);
+
+    @POST("/fee-policies/create")
+    Call<CreateFeePolicy.Response> createFeePolicy(@Body CreateFeePolicy.Request request);
+
+    @POST("/fee-policies/templatize")
+    Call<TemplatizeFeePolicy.Response> templatizeFeePolicy(@Body TemplatizeFeePolicy.Request request);
+
+    @POST("/scenarios/create")
+    Call<CreateScenario.Response> createScenario(@Body CreateScenario.Request request);
+
+    @POST("/scenarios/add-schedule")
+    Call<AddPolicySchedule.Response> addPolicySchedule(@Body AddPolicySchedule.Request request);
+
+    @POST("/scenarios/remove-schedule")
+    Call<RemovePolicySchedule.Response> removePolicySchedule(@Body RemovePolicySchedule.Request request);
+
+    @POST("/scenarios/disable")
+    Call<DisableScenario.Response> disableScenario(@Body DisableScenario.Request request);
+
+    @POST("/scenarios/enable")
+    Call<EnableScenario.Response> enableScenario(@Body EnableScenario.Request request);
+}

@@ -29,6 +29,10 @@
         </dependency>
         <dependency>
             <groupId>com.thitsaworks.operation_portal.core</groupId>
+            <artifactId>mod_catalyst</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.thitsaworks.operation_portal.core</groupId>
             <artifactId>mod_audit</artifactId>
         </dependency>
         <dependency>

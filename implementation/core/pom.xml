@@ -26,6 +26,7 @@
         <module>mod_settlement</module>
         <module>mod_notification</module>
         <module>mod_email</module>
+        <module>mod_catalyst</module>
 
     </modules>
 

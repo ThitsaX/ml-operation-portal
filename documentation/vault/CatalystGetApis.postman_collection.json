@@ -1,0 +1,440 @@
+{
+  "info": {
+    "name": "Operation Portal - Catalyst GET APIs",
+    "description": "Set baseUrl to the Operation Portal API base URL without a trailing slash. Set requesterAccessKey and requesterSecretKey in your local Postman environment for a user authorized to read Catalyst data. The collection signs each GET request. Set scenarioId for the current-policy and schedule-list endpoints. Optional query parameters are disabled by default and can be enabled in Params. Saved responses are examples.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": ""
+    },
+    {
+      "key": "scenarioId",
+      "value": "123"
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const accessKey = pm.variables.get('requesterAccessKey');",
+          "const secretKey = pm.variables.get('requesterSecretKey');",
+          "if (!accessKey || !secretKey) {",
+          "    throw new Error('Set requesterAccessKey and requesterSecretKey in your local Postman environment.');",
+          "}",
+          "const url = new URL(pm.variables.replaceIn(pm.request.url.toString()));",
+          "const encoder = new TextEncoder();",
+          "const hex = bytes => Array.from(new Uint8Array(bytes), byte => byte.toString(16).padStart(2, '0')).join('').toUpperCase();",
+          "const payloadHash = hex(await crypto.subtle.digest('SHA-256', encoder.encode('<BLANK>')));",
+          "const signingInput = [pm.request.method, url.pathname, payloadHash].join('|');",
+          "const key = await crypto.subtle.importKey('raw', encoder.encode(secretKey), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);",
+          "const signature = hex(await crypto.subtle.sign('HMAC', key, encoder.encode(signingInput)));",
+          "pm.request.headers.upsert({ key: 'X-ACCESS-KEY', value: accessKey });",
+          "pm.request.headers.upsert({ key: 'X-AUTH-HEADER', value: signature });"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "Get Fee Approval List",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/secured/catalyst/getFeeApprovalList",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "secured",
+            "catalyst",
+            "getFeeApprovalList"
+          ],
+          "query": []
+        },
+        "description": "Lists visible fee approval requests across statuses, newest first."
+      },
+      "response": [
+        {
+          "name": "200 OK",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/secured/catalyst/getFeeApprovalList",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "secured",
+                "catalyst",
+                "getFeeApprovalList"
+              ],
+              "query": []
+            },
+            "description": "Lists visible fee approval requests across statuses, newest first."
+          },
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"pendingApprovalList\": [\n    {\n      \"approvalRequestId\": \"789\",\n      \"requestedAction\": \"ASSIGN_FEE_POLICY\",\n      \"scenario\": \"PERSON_TO_PERSON\",\n      \"currency\": \"GNF\",\n      \"policyTarget\": \"P2P GNF Policy Future (copy)\",\n      \"requestedBy\": \"requester@example.com\",\n      \"requestedDateTime\": 1798761600,\n      \"respondedBy\": null,\n      \"respondedDateTime\": null,\n      \"action\": \"PENDING\",\n      \"requestCategory\": \"FEE\",\n      \"applicationStatus\": \"Awaiting approval\"\n    }\n  ]\n}"
+        }
+      ]
+    },
+    {
+      "name": "Get Fee Scenario List",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/secured/catalyst/getFeeScenarioList",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "secured",
+            "catalyst",
+            "getFeeScenarioList"
+          ],
+          "query": [
+            {
+              "key": "active",
+              "value": "true",
+              "description": "Optional active status filter.",
+              "disabled": true
+            },
+            {
+              "key": "page",
+              "value": "1",
+              "description": "Optional page number.",
+              "disabled": true
+            },
+            {
+              "key": "pageSize",
+              "value": "20",
+              "description": "Optional page size.",
+              "disabled": true
+            }
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "200 OK",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/secured/catalyst/getFeeScenarioList",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "secured",
+                "catalyst",
+                "getFeeScenarioList"
+              ],
+              "query": [
+                {
+                  "key": "active",
+                  "value": "true",
+                  "description": "Optional active status filter.",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Optional page number.",
+                  "disabled": true
+                },
+                {
+                  "key": "pageSize",
+                  "value": "20",
+                  "description": "Optional page size.",
+                  "disabled": true
+                }
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"scenarios\": [\n    {\n      \"id\": \"123\",\n      \"name\": \"Domestic Transfers\",\n      \"currency\": \"MMK\",\n      \"active\": true\n    }\n  ],\n  \"total\": 1,\n  \"totalPages\": 1\n}"
+        }
+      ]
+    },
+    {
+      "name": "Get Fee Policy List",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/secured/catalyst/getFeePolicyList",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "secured",
+            "catalyst",
+            "getFeePolicyList"
+          ],
+          "query": [
+            {
+              "key": "currency",
+              "value": "MMK",
+              "description": "Optional currency filter.",
+              "disabled": true
+            }
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "200 OK",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/secured/catalyst/getFeePolicyList",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "secured",
+                "catalyst",
+                "getFeePolicyList"
+              ],
+              "query": [
+                {
+                  "key": "currency",
+                  "value": "MMK",
+                  "description": "Optional currency filter.",
+                  "disabled": true
+                }
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "[\n  {\n    \"id\": \"321\",\n    \"name\": \"Domestic Transfer Fee\",\n    \"transactionCurrency\": \"MMK\"\n  }\n]"
+        }
+      ]
+    },
+    {
+      "name": "Get Current Fee Policy",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/secured/catalyst/getCurrentFeePolicy?scenarioId={{scenarioId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "secured",
+            "catalyst",
+            "getCurrentFeePolicy"
+          ],
+          "query": [
+            {
+              "key": "scenarioId",
+              "value": "{{scenarioId}}",
+              "description": "Required scenario ID."
+            }
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "200 OK",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/secured/catalyst/getCurrentFeePolicy?scenarioId={{scenarioId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "secured",
+                "catalyst",
+                "getCurrentFeePolicy"
+              ],
+              "query": [
+                {
+                  "key": "scenarioId",
+                  "value": "{{scenarioId}}",
+                  "description": "Required scenario ID."
+                }
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"id\": \"321\",\n  \"name\": \"Domestic Transfer Fee\",\n  \"transactionCurrency\": \"MMK\",\n  \"formulaSet\": {\n    \"id\": \"456\",\n    \"formulas\": [\n      {\n        \"id\": \"457\",\n        \"name\": \"Base tier\",\n        \"amountGte\": 0,\n        \"type\": \"FIXED\",\n        \"value\": 100,\n        \"rounding\": \"HALF_UP\",\n        \"feeSplitSet\": {\n          \"id\": \"458\",\n          \"splits\": [\n            {\n              \"id\": \"459\",\n              \"role\": \"HUB\",\n              \"type\": \"FIXED\",\n              \"value\": 100,\n              \"isRemainderRecipient\": true\n            }\n          ]\n        }\n      }\n    ]\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "Get Fee Policy Schedule List",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/secured/catalyst/getFeePolicyScheduleList?scenarioId={{scenarioId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "secured",
+            "catalyst",
+            "getFeePolicyScheduleList"
+          ],
+          "query": [
+            {
+              "key": "scenarioId",
+              "value": "{{scenarioId}}",
+              "description": "Required scenario ID."
+            },
+            {
+              "key": "page",
+              "value": "1",
+              "description": "Optional page number.",
+              "disabled": true
+            },
+            {
+              "key": "pageSize",
+              "value": "20",
+              "description": "Optional page size.",
+              "disabled": true
+            }
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "200 OK",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/secured/catalyst/getFeePolicyScheduleList?scenarioId={{scenarioId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "secured",
+                "catalyst",
+                "getFeePolicyScheduleList"
+              ],
+              "query": [
+                {
+                  "key": "scenarioId",
+                  "value": "{{scenarioId}}",
+                  "description": "Required scenario ID."
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Optional page number.",
+                  "disabled": true
+                },
+                {
+                  "key": "pageSize",
+                  "value": "20",
+                  "description": "Optional page size.",
+                  "disabled": true
+                }
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"policySchedules\": [\n    {\n      \"scenarioId\": \"123\",\n      \"policyScheduleId\": \"789\",\n      \"feePolicyId\": \"321\",\n      \"feePolicyName\": \"Domestic Transfer Fee\",\n      \"startAt\": 1798761600,\n      \"status\": \"CURRENT\"\n    }\n  ],\n  \"total\": 1,\n  \"totalPages\": 1\n}"
+        }
+      ]
+    }
+  ]
+}

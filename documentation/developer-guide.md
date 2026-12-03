@@ -370,6 +370,9 @@ Inside `web_api_operation`, controllers are grouped by capability:
 - `controller/coreServices`
 - `controller/hubServices`
 - `controller/engineServices`
+- `controller/catalystServices`
+
+The [Catalyst API integration guide](catalyst-api.md) includes the portal routes and Postman collections for Catalyst GET and approval APIs.
 
 There is also a centralized error handler under:
 

@@ -112,6 +112,8 @@ services:
       OPERATION_PORTAL_ENV: LOCAL
       CENTRAL_LEDGER_ENDPOINT: https://mojaloop_central_ledger:1234
       SETTLEMENT_ENDPOINT: https://mojaloop_central_settlement:1234
+      CATALYST_ADMIN_ENDPOINT: http://catalyst-admin:8080
+      CATALYST_FEE_ENDPOINT: http://catalyst-fee:8081
       OPERATION_PORTAL_FRONTEND_ENDPOINT: https://operation_portal_frontend.com:1234
       REPORT_PAGE_SIZE: 100000
       RECEIVER_BIC: UNKNOWNBIC

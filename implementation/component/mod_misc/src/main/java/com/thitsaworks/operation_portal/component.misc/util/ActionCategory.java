@@ -36,6 +36,8 @@ public enum ActionCategory {
 
     APPROVAL_WORKFLOW("Approval Workflow"),
 
+    CATALYST("Catalyst"),
+
     SETTLEMENT_CORE_OPERATIONS("Settlement Core Operations"),
 
     SETTLEMENT_MODEL_MANAGEMENT("Settlement Model Management"),
