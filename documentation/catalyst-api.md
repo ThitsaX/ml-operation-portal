@@ -34,7 +34,7 @@ The response uses the `pendingApprovalList` envelope from `GetPendingApprovalLis
 
 Each route in the table uses `POST` and the prefix `/secured/catalyst/`. A request creates a pending approval. Processing an approval with `APPROVED` triggers the corresponding Catalyst operation.
 
-All five request routes require nonblank `scenarioName` and `currency` fields. The portal saves both and returns them as `scenario` and `currency` in the approval list. For scenario creation, also send `name` for the name Catalyst will create. For fee policy creation, `policyInfo.transactionCurrency` remains the transaction currency of the policy.
+All five request routes require nonblank `scenarioName` and `currency` fields. The portal saves both and returns them as `scenario` and `currency` in the approval list. For scenario creation, Catalyst uses `scenarioName` as the name of the new scenario. For fee policy creation, `policyInfo.transactionCurrency` remains the transaction currency of the policy.
 
 | Operation | Request route | Process route |
 | --- | --- | --- |

@@ -77,9 +77,6 @@ public class RequestScenarioCreationApprovalHandler
             approvalRequestId, FieldKey.CURRENCY_FIELD_KEY.value(), input.currency());
 
         this.createFieldValueTextFieldDetail(
-            approvalRequestId, FieldKey.NAME_FIELD_KEY.value(), input.name());
-
-        this.createFieldValueTextFieldDetail(
             approvalRequestId, FieldKey.SCENARIO_NAME_FIELD_KEY.value(), input.scenarioName());
 
         this.createFieldValueTextFieldDetail(

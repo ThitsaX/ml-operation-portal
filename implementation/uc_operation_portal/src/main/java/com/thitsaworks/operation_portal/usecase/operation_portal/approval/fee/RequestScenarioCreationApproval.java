@@ -7,7 +7,7 @@ import com.thitsaworks.operation_portal.component.misc.usecase.UseCase;
 public interface RequestScenarioCreationApproval
     extends UseCase<RequestScenarioCreationApproval.Input, RequestScenarioCreationApproval.Output> {
 
-    record Input(String currency, String name, String description, String scenarioName, UserId requestedBy) { }
+    record Input(String currency, String scenarioName, String description, UserId requestedBy) { }
 
     record Output(ApprovalRequestId approvalRequestId) { }
 

@@ -88,7 +88,7 @@ public class ApprovalRequestFieldDetail extends JpaEntity<ApprovalRequestFieldDe
         this.beforeValue = beforeValue;
         this.afterValue = afterValue;
         this.valueType = valueType;
-        this.displayOrder = displayOrder;
+        this.displayOrder = displayOrder == null ? 1 : displayOrder;
         this.tabCode = tabCode;
     }
 

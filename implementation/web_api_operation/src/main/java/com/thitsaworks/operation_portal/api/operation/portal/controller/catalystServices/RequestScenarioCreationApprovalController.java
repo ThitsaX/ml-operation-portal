@@ -63,8 +63,8 @@ public class RequestScenarioCreationApprovalController {
 
         var output = this.requestScenarioCreationApproval.execute(
             new RequestScenarioCreationApproval.Input(
-                request.currency(), request.name(),
-                request.description(), request.scenarioName(), userContext.userId()));
+                request.currency(), request.scenarioName(), request.description(),
+                userContext.userId()));
         var response = new Response(output.approvalRequestId().getEntityId().toString());
 
         LOG.info(
@@ -76,9 +76,8 @@ public class RequestScenarioCreationApprovalController {
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record Request(@NotBlank @JsonProperty("currency") String currency,
-                          @NotBlank @JsonProperty("name") String name,
-                          @JsonProperty("description") String description,
-                          @NotBlank @JsonProperty("scenarioName") String scenarioName)
+                          @NotBlank @JsonProperty("scenarioName") String scenarioName,
+                          @JsonProperty("description") String description)
         implements Serializable { }
 
     @JsonIgnoreProperties(ignoreUnknown = true)

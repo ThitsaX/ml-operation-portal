@@ -58,8 +58,13 @@ public class ProcessScenarioCreationApprovalHandler
         if (!this.feeApprovalProcessSupport.isRejected(input.action())) {
             var currency = this.feeApprovalProcessSupport.requiredFieldValue(
                 approvalRequest, FieldKey.CURRENCY_FIELD_KEY.value());
-            var name = this.feeApprovalProcessSupport.requiredFieldValue(
+            // Older approvals stored the Catalyst name separately from the display name.
+            var name = this.feeApprovalProcessSupport.fieldValue(
                 approvalRequest, FieldKey.NAME_FIELD_KEY.value());
+            if (name == null || name.isBlank()) {
+                name = this.feeApprovalProcessSupport.requiredFieldValue(
+                    approvalRequest, FieldKey.SCENARIO_NAME_FIELD_KEY.value());
+            }
             var description = this.feeApprovalProcessSupport.fieldValue(
                 approvalRequest, FieldKey.DESCRIPTION_FIELD_KEY.value());
 
