@@ -83,7 +83,7 @@ public class ApprovalRequestFieldDetail extends JpaEntity<ApprovalRequestFieldDe
             Snowflake.get().nextId());
         this.approvalRequestId = approvalRequestId;
         this.fieldKey = fieldKey;
-        this.fieldLabel = fieldLabel;
+        this.fieldLabel = fieldLabel == null ? fieldKey : fieldLabel;
         this.fieldValue = fieldValue;
         this.beforeValue = beforeValue;
         this.afterValue = afterValue;
