@@ -68,10 +68,6 @@ public class RequestFeePolicyCreationApprovalHandler
             output.approvalRequestId(), FieldKey.CURRENCY_FIELD_KEY.value(), input.currency());
         this.createTextFieldDetail(
             output.approvalRequestId(),
-            FieldKey.SPLIT_INFO_LIST_FIELD_KEY.value(),
-            this.objectMapper.writeValueAsString(input.splitInfoList()));
-        this.createTextFieldDetail(
-            output.approvalRequestId(),
             FieldKey.POLICY_INFO_FIELD_KEY.value(),
             this.objectMapper.writeValueAsString(input.policyInfo()));
         this.createTextFieldDetail(

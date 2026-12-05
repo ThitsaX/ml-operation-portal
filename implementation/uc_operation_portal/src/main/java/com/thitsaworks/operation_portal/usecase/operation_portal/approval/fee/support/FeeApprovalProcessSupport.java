@@ -55,8 +55,10 @@ public class FeeApprovalProcessSupport {
             throw new IAMException(IAMErrors.SELF_APPROVAL_NOT_ALLOWED);
         }
 
-        if (!expectedAction.name().equals(approvalRequestData.getFundInOutAction())) {
-            throw new ApprovalException(ApprovalErrors.INVALID_REQUESTED_ACTION);
+        var requestedAction = approvalRequestData.getFundInOutAction();
+        if (!expectedAction.name().equals(requestedAction)) {
+            throw new ApprovalException(ApprovalErrors.FEE_APPROVAL_ACTION_MISMATCH.format(
+                expectedAction.name(), requestedAction));
         }
 
         return approvalRequestData;

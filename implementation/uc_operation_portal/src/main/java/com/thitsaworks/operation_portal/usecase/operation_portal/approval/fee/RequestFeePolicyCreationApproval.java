@@ -14,7 +14,6 @@ public interface RequestFeePolicyCreationApproval
     record Input(Long scenarioId,
                  String scenarioName,
                  String currency,
-                 List<SplitInfo> splitInfoList,
                  PolicyInfo policyInfo,
                  Instant effectiveAt,
                  UserId requestedBy) { }
@@ -30,7 +29,8 @@ public interface RequestFeePolicyCreationApproval
                        String type,
                        BigDecimal value,
                        String rounding,
-                       Long feeSplitSetId) { }
+                       Long feeSplitSetId,
+                       List<SplitInfo> splitSetInfoList) { }
 
     record Output(ApprovalRequestId approvalRequestId) { }
 

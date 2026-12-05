@@ -16,6 +16,7 @@
 
 package com.thitsaworks.operation_portal.api.operation.portal.controller.catalystServices;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -27,6 +28,7 @@ import com.thitsaworks.operation_portal.usecase.operation_portal.approval.fee.Re
 import com.thitsaworks.operation_portal.usecase.operation_portal.approval.fee.RequestFeePolicyCreationApproval.PolicyInfo;
 import com.thitsaworks.operation_portal.usecase.operation_portal.approval.fee.RequestFeePolicyCreationApproval.SplitInfo;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
@@ -40,6 +42,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
@@ -47,6 +50,7 @@ import java.time.Instant;
 import java.util.List;
 
 @RestController
+@ConditionalOnProperty(name = "CATALYST_ENABLED", havingValue = "true")
 @RequiredArgsConstructor
 public class RequestFeePolicyCreationApprovalController {
 
@@ -72,7 +76,6 @@ public class RequestFeePolicyCreationApprovalController {
         var output = this.requestFeePolicyCreationApproval.execute(
             new RequestFeePolicyCreationApproval.Input(
                 request.scenarioId(), request.scenarioName(), request.currency(),
-                request.splitInfoList().stream().map(Split::toInput).toList(),
                 request.policyInfo().toInput(),
                 Instant.ofEpochSecond(Long.parseLong(request.effectiveAt())),
                 userContext.userId()));
@@ -89,7 +92,6 @@ public class RequestFeePolicyCreationApprovalController {
     public record Request(@NotNull @JsonProperty("scenarioId") Long scenarioId,
                           @NotBlank @JsonProperty("scenarioName") String scenarioName,
                           @NotBlank @JsonProperty("currency") String currency,
-                          @NotEmpty @Valid @JsonProperty("splitInfoList") List<Split> splitInfoList,
                           @NotNull @Valid @JsonProperty("policyInfo") Policy policyInfo,
                           @NotBlank @Pattern(regexp = "\\d+") @JsonProperty("effectiveAt") String effectiveAt)
         implements Serializable { }
@@ -111,7 +113,7 @@ public class RequestFeePolicyCreationApprovalController {
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record Policy(@NotBlank @JsonProperty("name") String name,
                          @NotBlank @JsonProperty("transactionCurrency") String transactionCurrency,
-                         @NotEmpty @Valid @JsonProperty("formulaInfoList") List<Formula> formulaInfoList)
+                         @NotEmpty @Valid @JsonProperty("formulaInfoList") List<@NotNull Formula> formulaInfoList)
         implements Serializable {
 
         private PolicyInfo toInput() {
@@ -129,14 +131,26 @@ public class RequestFeePolicyCreationApprovalController {
                           @NotBlank @JsonProperty("type") String type,
                           @NotNull @JsonProperty("value") BigDecimal value,
                           @NotBlank @JsonProperty("rounding") String rounding,
-                          @JsonProperty("feeSplitSetId") Long feeSplitSetId)
+                          @JsonProperty("feeSplitSetId") Long feeSplitSetId,
+                          @Valid @JsonProperty("splitSetInfoList")
+                          List<@NotNull Split> splitSetInfoList)
         implements Serializable {
+
+        @JsonIgnore
+        @AssertTrue(message = "provide either a nonempty splitSetInfoList or an existing feeSplitSetId")
+        public boolean isFeeSplitSetValid() {
+
+            return this.feeSplitSetId == null
+                ? this.splitSetInfoList != null && !this.splitSetInfoList.isEmpty()
+                : this.splitSetInfoList == null;
+        }
 
         private FormulaInfo toInput() {
 
             return new FormulaInfo(
                 this.name, this.amountGte, this.type, this.value, this.rounding,
-                this.feeSplitSetId);
+                this.feeSplitSetId, this.splitSetInfoList == null ? null :
+                    this.splitSetInfoList.stream().map(Split::toInput).toList());
         }
 
     }

@@ -630,7 +630,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"scenarioId\": 123,\n  \"splitInfoList\": [\n    {\n      \"role\": \"HUB\",\n      \"type\": \"FIXED\",\n      \"value\": 100,\n      \"isRemainderRecipient\": true\n    }\n  ],\n  \"policyInfo\": {\n    \"name\": \"Domestic Transfer Fee\",\n    \"transactionCurrency\": \"MMK\",\n    \"formulaInfoList\": [\n      {\n        \"name\": \"Base tier\",\n        \"amountGte\": 0,\n        \"type\": \"FIXED\",\n        \"value\": 100,\n        \"rounding\": \"HALF_UP\",\n        \"feeSplitSetId\": null\n      }\n    ]\n  },\n  \"effectiveAt\": \"1893456000\",\n  \"scenarioName\": \"Domestic Transfers\",\n  \"currency\": \"MMK\"\n}",
+              "raw": "{\n  \"scenarioId\": 123,\n  \"scenarioName\": \"Domestic Transfers\",\n  \"currency\": \"MMK\",\n  \"policyInfo\": {\n    \"name\": \"Domestic Transfer Fee\",\n    \"transactionCurrency\": \"MMK\",\n    \"formulaInfoList\": [\n      {\n        \"name\": \"Tier 1\",\n        \"amountGte\": 0,\n        \"type\": \"FIXED\",\n        \"value\": 100,\n        \"rounding\": \"HALF_UP\",\n        \"splitSetInfoList\": [\n          {\n            \"role\": \"HUB\",\n            \"type\": \"FIXED\",\n            \"value\": 100,\n            \"isRemainderRecipient\": true\n          }\n        ]\n      },\n      {\n        \"name\": \"Tier 2\",\n        \"amountGte\": 10000,\n        \"type\": \"FIXED\",\n        \"value\": 150,\n        \"rounding\": \"HALF_UP\",\n        \"splitSetInfoList\": [\n          {\n            \"role\": \"HUB\",\n            \"type\": \"FIXED\",\n            \"value\": 150,\n            \"isRemainderRecipient\": true\n          }\n        ]\n      }\n    ]\n  },\n  \"effectiveAt\": \"1893456000\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -648,7 +648,7 @@
                 "requestFeePolicyCreationApproval"
               ]
             },
-            "description": "Replace the scenario ID and use role, type, and rounding values supported by your Catalyst deployment. effectiveAt is a Unix epoch seconds string. Both lists must be nonempty. A null feeSplitSetId uses the split set created during approval."
+            "description": "Replace the scenario ID and use role, type, and rounding values supported by your Catalyst deployment. effectiveAt is a Unix epoch seconds string. Each tier supplies either a nonempty splitSetInfoList to create a split set or a feeSplitSetId to reuse an existing set."
           },
           "response": [
             {
@@ -663,7 +663,7 @@
                 ],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"scenarioId\": 123,\n  \"splitInfoList\": [\n    {\n      \"role\": \"HUB\",\n      \"type\": \"FIXED\",\n      \"value\": 100,\n      \"isRemainderRecipient\": true\n    }\n  ],\n  \"policyInfo\": {\n    \"name\": \"Domestic Transfer Fee\",\n    \"transactionCurrency\": \"MMK\",\n    \"formulaInfoList\": [\n      {\n        \"name\": \"Base tier\",\n        \"amountGte\": 0,\n        \"type\": \"FIXED\",\n        \"value\": 100,\n        \"rounding\": \"HALF_UP\",\n        \"feeSplitSetId\": null\n      }\n    ]\n  },\n  \"effectiveAt\": \"1893456000\",\n  \"scenarioName\": \"Domestic Transfers\",\n  \"currency\": \"MMK\"\n}",
+                  "raw": "{\n  \"scenarioId\": 123,\n  \"scenarioName\": \"Domestic Transfers\",\n  \"currency\": \"MMK\",\n  \"policyInfo\": {\n    \"name\": \"Domestic Transfer Fee\",\n    \"transactionCurrency\": \"MMK\",\n    \"formulaInfoList\": [\n      {\n        \"name\": \"Tier 1\",\n        \"amountGte\": 0,\n        \"type\": \"FIXED\",\n        \"value\": 100,\n        \"rounding\": \"HALF_UP\",\n        \"splitSetInfoList\": [\n          {\n            \"role\": \"HUB\",\n            \"type\": \"FIXED\",\n            \"value\": 100,\n            \"isRemainderRecipient\": true\n          }\n        ]\n      },\n      {\n        \"name\": \"Tier 2\",\n        \"amountGte\": 10000,\n        \"type\": \"FIXED\",\n        \"value\": 150,\n        \"rounding\": \"HALF_UP\",\n        \"splitSetInfoList\": [\n          {\n            \"role\": \"HUB\",\n            \"type\": \"FIXED\",\n            \"value\": 150,\n            \"isRemainderRecipient\": true\n          }\n        ]\n      }\n    ]\n  },\n  \"effectiveAt\": \"1893456000\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -681,7 +681,7 @@
                     "requestFeePolicyCreationApproval"
                   ]
                 },
-                "description": "Replace the scenario ID and use role, type, and rounding values supported by your Catalyst deployment. effectiveAt is a Unix epoch seconds string. Both lists must be nonempty. A null feeSplitSetId uses the split set created during approval."
+                "description": "Replace the scenario ID and use role, type, and rounding values supported by your Catalyst deployment. effectiveAt is a Unix epoch seconds string. Each tier supplies either a nonempty splitSetInfoList to create a split set or a feeSplitSetId to reuse an existing set."
               },
               "status": "OK",
               "code": 200,

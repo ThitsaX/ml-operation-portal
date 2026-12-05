@@ -44,10 +44,71 @@ All five request routes require nonblank `scenarioName` and `currency` fields. T
 | Fee policy creation and scheduling | `requestFeePolicyCreationApproval` | `processFeePolicyCreationApproval` |
 | Fee policy schedule removal | `requestFeePolicyScheduleRemovalApproval` | `processFeePolicyScheduleRemovalApproval` |
 
+### Fee policy split sets
+
+Place `splitSetInfoList` inside each tier in `policyInfo.formulaInfoList`. Each list defines one split set. On approval, the portal creates a Catalyst split set for each tier that includes a list and uses the returned ID for that tier.
+
+```json
+{
+  "scenarioId": 123,
+  "scenarioName": "Domestic Transfers",
+  "currency": "MMK",
+  "policyInfo": {
+    "name": "Domestic Transfer Fee",
+    "transactionCurrency": "MMK",
+    "formulaInfoList": [
+      {
+        "name": "Tier 1",
+        "amountGte": 0,
+        "type": "FIXED",
+        "value": 100,
+        "rounding": "HALF_UP",
+        "splitSetInfoList": [
+          {
+            "role": "HUB",
+            "type": "FIXED",
+            "value": 100,
+            "isRemainderRecipient": true
+          }
+        ]
+      },
+      {
+        "name": "Tier 2",
+        "amountGte": 10000,
+        "type": "FIXED",
+        "value": 150,
+        "rounding": "HALF_UP",
+        "splitSetInfoList": [
+          {
+            "role": "HUB",
+            "type": "FIXED",
+            "value": 150,
+            "isRemainderRecipient": true
+          }
+        ]
+      }
+    ]
+  },
+  "effectiveAt": "1893456000"
+}
+```
+
+Each tier supplies either a nonempty `splitSetInfoList` to create a split set or a `feeSplitSetId` to reuse an existing one.
+
 ## Catalyst configuration
 
-When using Catalyst, set `CATALYST_ADMIN_ENDPOINT` and `CATALYST_FEE_ENDPOINT` to their respective base URLs. The Docker entrypoint passes both values to the application as Java system properties.
+`CATALYST_ENABLED` defaults to `false` in Docker Compose and the application. In that mode, the portal skips the fee secret and leaves the Catalyst fee routes disabled.
 
-When either property is unset or blank, the portal uses `http://catalyst-admin.invalid/` or `http://catalyst-fee.invalid/` for that service. These placeholder URLs let the portal start without Catalyst. Calls to a service using a placeholder fail until a real endpoint is configured.
+The local Vault init script seeds `operation_portal/fee/settings` with the values below. To enable fees, set the base URLs for your deployment in `fee/settings` under the portal's Vault KV v2 mount (`ENGINE_PATH`, usually `operation_portal`). Set `CATALYST_ENABLED: true` in the portal service's `environment` section in `docker-compose.yml` and recreate the container. The entrypoint passes the value to Java as a system property.
+
+```json
+{
+  "adminEndpoint": "http://catalyst-admin:8080/",
+  "feeEndpoint": "http://catalyst-fee:8081/",
+  "allowNonFutureEffectiveAt": false
+}
+```
+
+Both endpoints are required when fees are enabled. Set `allowNonFutureEffectiveAt` to `true` to allow fee policy approvals with an `effectiveAt` at or before approval time. When it is `false` or omitted, `effectiveAt` must be strictly after approval time. Future times are allowed in either mode.
 
 The contracts follow Catalyst `dev/kssll` commit `130e4aa`. Response DTOs ignore unknown JSON properties for forward compatibility.

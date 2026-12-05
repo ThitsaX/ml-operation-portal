@@ -21,6 +21,7 @@ public class ApprovalErrors {
 
     //@@formatter:off
     public static final ErrorMessage INVALID_REQUESTED_ACTION = new ErrorMessage("INVALID_REQUESTED_ACTION", "Requested Action is required and must NOT be blank or empty.");
+    public static final ErrorMessage FEE_APPROVAL_ACTION_MISMATCH = new ErrorMessage("FEE_APPROVAL_ACTION_MISMATCH", "This endpoint expects fee approval action [{0}], but the request has action [{1}].");
     public static final ErrorMessage INVALID_APPROVAL_REQUEST = new ErrorMessage("INVALID_APPROVAL_REQUEST", "Approval Request is required and must NOT be blank or empty.");
     public static final ErrorMessage INVALID_DFSP = new ErrorMessage("INVALID_DFSP", "For DFSP is required and must NOT be blank or empty.");
     public static final ErrorMessage INVALID_CURRENCY = new ErrorMessage("INVALID_CURRENCY", "Currency is required and must NOT be blank or empty.");

@@ -7,7 +7,6 @@ public enum FieldKey {
     SCENARIO_ID_FIELD_KEY("scenarioId"),
     SCENARIO_NAME_FIELD_KEY("scenarioName"),
     POLICY_SCHEDULE_ID_FIELD_KEY("policyScheduleId"),
-    SPLIT_INFO_LIST_FIELD_KEY("splitInfoList"),
     POLICY_INFO_FIELD_KEY("policyInfo"),
     EFFECTIVE_AT_FIELD_KEY("effectiveAt");
 

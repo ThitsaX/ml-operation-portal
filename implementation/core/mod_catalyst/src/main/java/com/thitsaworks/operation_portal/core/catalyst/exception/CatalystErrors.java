@@ -27,6 +27,13 @@ public final class CatalystErrors {
     public static final ErrorMessage API_ERROR =
         new ErrorMessage("CATALYST_ERROR", "Catalyst could not process the request.");
 
+    public static final ErrorMessage FEE_DISABLED =
+        new ErrorMessage("FEE_DISABLED", "Fee management is disabled.");
+
+    public static final ErrorMessage EFFECTIVE_AT_MUST_BE_IN_FUTURE =
+        new ErrorMessage("EFFECTIVE_AT_MUST_BE_IN_FUTURE",
+                         "The fee policy effective time must be after the approval time.");
+
     public static final ErrorMessage FEE_CONFIG_NOT_FOUND = new ErrorMessage("FEE_CONFIG_NOT_FOUND", "System cannot find the fee configuration with provided ID : [{0}].");
 
 }

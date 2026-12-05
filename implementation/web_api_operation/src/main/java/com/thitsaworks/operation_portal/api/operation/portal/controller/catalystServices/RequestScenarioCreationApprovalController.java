@@ -34,10 +34,12 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 
 import java.io.Serializable;
 
 @RestController
+@ConditionalOnProperty(name = "CATALYST_ENABLED", havingValue = "true")
 @RequiredArgsConstructor
 public class RequestScenarioCreationApprovalController {
 

@@ -112,6 +112,14 @@ EMAIL_SETTINGS_DATA='{
   "sslEnable": false
 }'
 
+# Catalyst Fee Settings
+CATALYST_SETTINGS_PATH="operation_portal/catalyst/settings"
+CATALYST_SETTINGS_DATA='{
+  "adminEndpoint": "http://catalyst-admin:8080/",
+  "feeEndpoint": "http://catalyst-fee:8081/",
+  "allowNonFutureEffectiveAt": false
+}'
+
 # MX XAdES XML Signing Settings
 XML_KEY_STORE_SETTINGS_PATH="operation_portal/xml-key-store/settings"
 XML_KEY_STORE_SETTINGS_DATA='{
@@ -160,6 +168,9 @@ vault kv put $S3_SETTINGS_PATH @<(echo "$S3_SETTINGS_DATA")
 echo "Adding Email Settings to Vault at path '$EMAIL_SETTINGS_PATH'..."
 vault kv put $EMAIL_SETTINGS_PATH @<(echo "$EMAIL_SETTINGS_DATA")
 
+echo "Adding Catalyst Fee Settings to Vault at path '$CATALYST_FEE_SETTINGS_PATH'..."
+vault kv put "$CATALYST_FEE_SETTINGS_PATH" @<(echo "$CATALYST_FEE_SETTINGS_DATA")
+
 echo "Adding MX XAdES XML Signing Settings to Vault at path '$XML_KEY_STORE_SETTINGS_PATH'..."
 vault kv put $XML_KEY_STORE_SETTINGS_PATH @<(echo "$XML_KEY_STORE_SETTINGS_DATA")
 
@@ -177,6 +188,7 @@ vault kv get $MONGO_DB_HUB_DATA_WRITE_SETTINGS_PATH
 vault kv get $MONGO_DB_HUB_DATA_READ_SETTINGS_PATH
 vault kv get $S3_SETTINGS_PATH
 vault kv get $EMAIL_SETTINGS_PATH
+vault kv get "$CATALYST_FEE_SETTINGS_PATH"
 vault kv get $XML_KEY_STORE_SETTINGS_PATH
 
 

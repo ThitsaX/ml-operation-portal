@@ -57,6 +57,13 @@ public class CatalystClient {
 
     public CatalystClient(CatalystConfiguration.Settings settings) {
 
+        if (!settings.enabled()) {
+            this.adminService = null;
+            this.feeService = null;
+            this.errorDecoder = null;
+            return;
+        }
+
         ObjectMapper objectMapper = new ObjectMapper().findAndRegisterModules();
         objectMapper.setSerializationInclusion(JsonInclude.Include.NON_NULL);
         objectMapper.setSerializationInclusion(JsonInclude.Include.NON_EMPTY);
@@ -146,6 +153,10 @@ public class CatalystClient {
         REQUEST request,
         RetrofitRunner.Invocation<SERVICE, REQUEST, RESPONSE> invocation)
         throws CatalystException {
+
+        if (service == null) {
+            throw new CatalystException(CatalystErrors.FEE_DISABLED);
+        }
 
         try {
             return RetrofitRunner.invoke(service, request, invocation, this.errorDecoder).body();

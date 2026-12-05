@@ -15,29 +15,22 @@
  */
 package com.thitsaworks.operation_portal.core.catalyst;
 
-import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 
 @ComponentScan("com.thitsaworks.operation_portal.core.catalyst")
 public class CatalystConfiguration {
 
-    private static final String DEFAULT_ADMIN_ENDPOINT = "http://catalyst-admin.invalid/";
+    public static final String CATALYST_SETTINGS_PATH = "catalyst/settings";
 
-    private static final String DEFAULT_FEE_ENDPOINT = "http://catalyst-fee.invalid/";
+    public record Settings(String adminEndpoint, String feeEndpoint,
+                           boolean allowNonFutureEffectiveAt) {
 
-    @Bean
-    public Settings catalystSettings() {
+        public static Settings disabled() {
+            return new Settings(null, null, false);
+        }
 
-        return new Settings(
-            endpointOrDefault("CATALYST_ADMIN_ENDPOINT", DEFAULT_ADMIN_ENDPOINT),
-            endpointOrDefault("CATALYST_FEE_ENDPOINT", DEFAULT_FEE_ENDPOINT));
+        public boolean enabled() {
+            return this.adminEndpoint != null;
+        }
     }
-
-    private static String endpointOrDefault(String property, String defaultEndpoint) {
-
-        var endpoint = System.getProperty(property);
-        return endpoint == null || endpoint.isBlank() ? defaultEndpoint : endpoint;
-    }
-
-    public record Settings(String adminEndpoint, String feeEndpoint) { }
 }

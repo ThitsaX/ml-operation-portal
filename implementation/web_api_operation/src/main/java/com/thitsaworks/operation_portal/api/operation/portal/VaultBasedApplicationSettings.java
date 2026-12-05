@@ -13,6 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+
 package com.thitsaworks.operation_portal.api.operation.portal;
 
 import com.thitsaworks.operation_portal.component.infra.mongo.ReportingMongoConfiguration;
@@ -21,12 +22,14 @@ import com.thitsaworks.operation_portal.component.infra.mysql.hub.HubDataSourceC
 import com.thitsaworks.operation_portal.component.infra.redis.RedisConfiguration;
 import com.thitsaworks.operation_portal.component.infra.vault.Vault;
 import com.thitsaworks.operation_portal.component.misc.persistence.PersistenceQualifiers;
-import com.thitsaworks.operation_portal.component.misc.storage.S3FileStorage;
 import com.thitsaworks.operation_portal.component.misc.security.xml.MxXadesXmlSigner;
+import com.thitsaworks.operation_portal.component.misc.storage.S3FileStorage;
+import com.thitsaworks.operation_portal.core.catalyst.CatalystConfiguration;
 import com.thitsaworks.operation_portal.core.email.EmailConfiguration;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 
 public class VaultBasedApplicationSettings {
@@ -35,6 +38,30 @@ public class VaultBasedApplicationSettings {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(
         VaultBasedApplicationSettings.class);
+
+    @Bean
+    public CatalystConfiguration.Settings catalystSettings(Vault vault,
+                                                           @Value("${CATALYST_ENABLED:false}")
+                                                           String catalystEnabled) {
+
+        if (!"true".equalsIgnoreCase(catalystEnabled)) {
+            return CatalystConfiguration.Settings.disabled();
+        }
+
+        var path = CatalystConfiguration.CATALYST_SETTINGS_PATH;
+        try {
+            var settings = vault.get(path, CatalystConfiguration.Settings.class);
+            if (settings == null || !settings.enabled() || settings.adminEndpoint().isBlank() ||
+                    settings.feeEndpoint() == null || settings.feeEndpoint().isBlank()) {
+                throw new IllegalStateException(
+                    "Catalyst adminEndpoint and feeEndpoint are required");
+            }
+            return settings;
+        } catch (RuntimeException exception) {
+            throw new IllegalStateException(
+                "Could not load Vault fee settings at " + path, exception);
+        }
+    }
 
     @Bean
     public RedisConfiguration.Settings redisConfigurationSettings(Vault vault) {
@@ -119,7 +146,8 @@ public class VaultBasedApplicationSettings {
     @Bean
     public EmailConfiguration.EmailSettings emailSettings(Vault vault) {
 
-        return vault.get(EmailConfiguration.EMAIL_SETTINGS_PATH, EmailConfiguration.EmailSettings.class);
+        return vault.get(
+            EmailConfiguration.EMAIL_SETTINGS_PATH, EmailConfiguration.EmailSettings.class);
     }
 
 }
