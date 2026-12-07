@@ -36,13 +36,13 @@ import jakarta.validation.constraints.Pattern;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
@@ -50,7 +50,9 @@ import java.time.Instant;
 import java.util.List;
 
 @RestController
-@ConditionalOnProperty(name = "CATALYST_ENABLED", havingValue = "true")
+@ConditionalOnProperty(
+    name = "CATALYST_ENABLED",
+    havingValue = "true")
 @RequiredArgsConstructor
 public class RequestFeePolicyCreationApprovalController {
 
@@ -132,24 +134,23 @@ public class RequestFeePolicyCreationApprovalController {
                           @NotNull @JsonProperty("value") BigDecimal value,
                           @NotBlank @JsonProperty("rounding") String rounding,
                           @JsonProperty("feeSplitSetId") Long feeSplitSetId,
-                          @Valid @JsonProperty("splitSetInfoList")
-                          List<@NotNull Split> splitSetInfoList)
+                          @Valid @JsonProperty("splitSetInfoList") List<@NotNull Split> splitSetInfoList)
         implements Serializable {
 
         @JsonIgnore
         @AssertTrue(message = "provide either a nonempty splitSetInfoList or an existing feeSplitSetId")
         public boolean isFeeSplitSetValid() {
 
-            return this.feeSplitSetId == null
-                ? this.splitSetInfoList != null && !this.splitSetInfoList.isEmpty()
-                : this.splitSetInfoList == null;
+            return this.feeSplitSetId == null ?
+                       this.splitSetInfoList != null && !this.splitSetInfoList.isEmpty() :
+                       this.splitSetInfoList == null;
         }
 
         private FormulaInfo toInput() {
 
             return new FormulaInfo(
-                this.name, this.amountGte, this.type, this.value, this.rounding,
-                this.feeSplitSetId, this.splitSetInfoList == null ? null :
+                this.name, this.amountGte, this.type, this.value, this.rounding, this.feeSplitSetId,
+                this.splitSetInfoList == null ? null :
                     this.splitSetInfoList.stream().map(Split::toInput).toList());
         }
 

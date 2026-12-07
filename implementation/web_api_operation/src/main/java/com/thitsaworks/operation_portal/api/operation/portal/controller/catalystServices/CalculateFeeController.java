@@ -34,12 +34,12 @@ import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
@@ -48,7 +48,9 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 @RestController
-@ConditionalOnProperty(name = "CATALYST_ENABLED", havingValue = "true")
+@ConditionalOnProperty(
+    name = "CATALYST_ENABLED",
+    havingValue = "true")
 @RequiredArgsConstructor
 public class CalculateFeeController {
 
@@ -66,8 +68,7 @@ public class CalculateFeeController {
 
         var output = this.calculateFee.execute(new CalculateFee.Input(
             new Request(request.amount(), request.currency(), request.scenario())));
-        var response = new Response(
-            new FeeCalculationResultResponse(output.response().feeCalculationResultData()));
+        var response = Response.from(output.response().feeCalculationResultData());
 
         LOG.info("Calculate Fee Response : [{}]", this.objectMapper.writeValueAsString(response));
 
@@ -82,7 +83,14 @@ public class CalculateFeeController {
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record Response(@JsonProperty("feeCalculationResultData") FeeCalculationResultResponse feeCalculationResultData)
-        implements Serializable { }
+        implements Serializable {
+
+        static Response from(FeeCalculationResult source) {
+
+            return new Response(new FeeCalculationResultResponse(source));
+        }
+
+    }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record FeeCalculationResultResponse(@JsonProperty("transactionCurrency") String transactionCurrency,

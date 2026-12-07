@@ -29,18 +29,20 @@ import com.thitsaworks.operation_portal.usecase.operation_portal.GetCurrentFeePo
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 
 import java.math.BigDecimal;
 import java.util.List;
 
 @RestController
-@ConditionalOnProperty(name = "CATALYST_ENABLED", havingValue = "true")
+@ConditionalOnProperty(
+    name = "CATALYST_ENABLED",
+    havingValue = "true")
 @RequiredArgsConstructor
 public class GetCurrentFeePolicyController {
 
@@ -59,9 +61,9 @@ public class GetCurrentFeePolicyController {
         var output = this.getCurrentFeePolicy
                          .execute(new GetCurrentFeePolicy.Input(scenarioId))
                          .response();
-        var response = new Response(
-            idToString(output.id()), output.name(), output.transactionCurrency(),
-            output.formulaSet() == null ? null : new FormulaSetResponse(output.formulaSet()));
+
+        var response = Response.from(
+            output.id(), output.name(), output.transactionCurrency(), output.formulaSet());
 
         LOG.info(
             "Get Current Fee Policy Response : [{}]",
@@ -74,7 +76,16 @@ public class GetCurrentFeePolicyController {
     public record Response(@JsonProperty("id") String id,
                            @JsonProperty("name") String name,
                            @JsonProperty("transactionCurrency") String transactionCurrency,
-                           @JsonProperty("formulaSet") FormulaSetResponse formulaSet) { }
+                           @JsonProperty("formulaSet") FormulaSetResponse formulaSet) {
+
+        static Response from(Long id, String name, String currency, FormulaSet formulaSet) {
+
+            return new Response(
+                idToString(id), name, currency,
+                formulaSet == null ? null : new FormulaSetResponse(formulaSet));
+        }
+
+    }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record FormulaSetResponse(@JsonProperty("id") String id,

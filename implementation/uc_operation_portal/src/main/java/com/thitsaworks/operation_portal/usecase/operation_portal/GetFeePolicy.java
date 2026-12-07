@@ -13,16 +13,14 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package com.thitsaworks.operation_portal.core.catalyst.api.fee;
+package com.thitsaworks.operation_portal.usecase.operation_portal;
 
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.thitsaworks.operation_portal.component.misc.usecase.UseCase;
+import com.thitsaworks.operation_portal.core.catalyst.api.fee.GetCurrentFeePolicy.Response;
 
-public final class GetFeePolicies {
+public interface GetFeePolicy extends UseCase<GetFeePolicy.Input, GetFeePolicy.Output> {
 
-    private GetFeePolicies() { }
+    record Input(Long feePolicyId) { }
 
-    public record Request(String currency) { }
-
-    @JsonIgnoreProperties(ignoreUnknown = true)
-    public record Response(String id, String name, String transactionCurrency) { }
+    record Output(Response response) { }
 }

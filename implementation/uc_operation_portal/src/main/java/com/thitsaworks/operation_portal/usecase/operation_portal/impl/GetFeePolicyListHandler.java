@@ -19,18 +19,17 @@ import com.thitsaworks.operation_portal.component.misc.annotation.ActionMetadata
 import com.thitsaworks.operation_portal.component.misc.exception.DomainException;
 import com.thitsaworks.operation_portal.component.misc.util.ActionCategory;
 import com.thitsaworks.operation_portal.core.catalyst.CatalystClient;
-import com.thitsaworks.operation_portal.core.catalyst.api.fee.GetFeePolicies;
+import com.thitsaworks.operation_portal.core.catalyst.api.fee.GetFeePolicyList;
 import com.thitsaworks.operation_portal.core.iam.cache.PrincipalCache;
 import com.thitsaworks.operation_portal.usecase.OperationPortalUseCase;
-import com.thitsaworks.operation_portal.usecase.operation_portal.GetFeePolicyList;
 import com.thitsaworks.operation_portal.usecase.util.action.ActionAuthorizationManager;
 import org.springframework.stereotype.Service;
 
 @Service
 @ActionMetadata(category = ActionCategory.CATALYST)
 public class GetFeePolicyListHandler
-    extends OperationPortalUseCase<GetFeePolicyList.Input, GetFeePolicyList.Output>
-    implements GetFeePolicyList {
+    extends OperationPortalUseCase<com.thitsaworks.operation_portal.usecase.operation_portal.GetFeePolicyList.Input, com.thitsaworks.operation_portal.usecase.operation_portal.GetFeePolicyList.Output>
+    implements com.thitsaworks.operation_portal.usecase.operation_portal.GetFeePolicyList {
 
     private final CatalystClient catalystClient;
 
@@ -43,6 +42,6 @@ public class GetFeePolicyListHandler
 
     @Override
     protected Output onExecute(Input input) throws DomainException {
-        return new Output(this.catalystClient.getFeePolicies(new GetFeePolicies.Request(input.currency())));
+        return new Output(this.catalystClient.getFeePolicies(new GetFeePolicyList.Request(input.currency())));
     }
 }

@@ -14,9 +14,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.thitsaworks.operation_portal.core.catalyst.api.fee.CalculateFee;
 import com.thitsaworks.operation_portal.core.catalyst.api.fee.CreateScenario;
 import com.thitsaworks.operation_portal.core.catalyst.api.fee.GetCurrentFeePolicy;
-import com.thitsaworks.operation_portal.core.catalyst.api.fee.GetFeePolicies;
-import com.thitsaworks.operation_portal.core.catalyst.api.fee.GetPolicySchedules;
-import com.thitsaworks.operation_portal.core.catalyst.api.fee.GetScenarios;
+import com.thitsaworks.operation_portal.core.catalyst.api.fee.GetFeePolicyList;
+import com.thitsaworks.operation_portal.core.catalyst.api.fee.GetPolicyScheduleList;
+import com.thitsaworks.operation_portal.core.catalyst.api.fee.GetScenarioList;
 import com.thitsaworks.operation_portal.core.catalyst.api.fee.RemovePolicySchedule;
 import org.junit.jupiter.api.Test;
 
@@ -69,7 +69,7 @@ class CatalystResponseContractTest {
             }
             """;
 
-        GetScenarios.Response response = this.objectMapper.readValue(json, GetScenarios.Response.class);
+        GetScenarioList.Response response = this.objectMapper.readValue(json, GetScenarioList.Response.class);
 
         assertEquals(25, response.total());
         assertEquals(3, response.totalPages());
@@ -141,11 +141,12 @@ class CatalystResponseContractTest {
             }
             """;
 
-        GetPolicySchedules.Response response =
-            this.objectMapper.readValue(json, GetPolicySchedules.Response.class);
+        GetPolicyScheduleList.Response response =
+            this.objectMapper.readValue(json, GetPolicyScheduleList.Response.class);
 
         assertEquals(1794927386L, response.policySchedules().getFirst().startAt());
-        assertEquals(GetPolicySchedules.Status.PREVIOUS,
+        assertEquals(
+            GetPolicyScheduleList.Status.PREVIOUS,
                      response.policySchedules().getFirst().status());
     }
 
@@ -156,7 +157,7 @@ class CatalystResponseContractTest {
             [{"id":"1794904492754","name":"P2P GNF Policy v1","transactionCurrency":"GNF"}]
             """;
 
-        List<GetFeePolicies.Response> response = this.objectMapper.readValue(
+        List<GetFeePolicyList.Response> response = this.objectMapper.readValue(
             json, new TypeReference<>() { });
 
         assertEquals("GNF", response.getFirst().transactionCurrency());

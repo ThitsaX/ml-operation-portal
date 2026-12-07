@@ -16,12 +16,12 @@
 package com.thitsaworks.operation_portal.usecase.operation_portal;
 
 import com.thitsaworks.operation_portal.component.misc.usecase.UseCase;
-import com.thitsaworks.operation_portal.core.catalyst.api.fee.GetPolicySchedules;
+import com.thitsaworks.operation_portal.core.catalyst.api.fee.GetPolicyScheduleList;
 
 public interface GetFeePolicyScheduleList
     extends UseCase<GetFeePolicyScheduleList.Input, GetFeePolicyScheduleList.Output> {
 
     record Input(String scenarioId, Integer page, Integer pageSize) { }
 
-    record Output(GetPolicySchedules.Response response) { }
+    record Output(GetPolicyScheduleList.Response response) { }
 }

@@ -16,11 +16,11 @@
 package com.thitsaworks.operation_portal.usecase.operation_portal;
 
 import com.thitsaworks.operation_portal.component.misc.usecase.UseCase;
-import com.thitsaworks.operation_portal.core.catalyst.api.fee.GetScenarios;
+import com.thitsaworks.operation_portal.core.catalyst.api.fee.GetScenarioList;
 
 public interface GetFeeScenarioList extends UseCase<GetFeeScenarioList.Input, GetFeeScenarioList.Output> {
 
     record Input(String active, Integer page, Integer pageSize) { }
 
-    record Output(GetScenarios.Response response) { }
+    record Output(GetScenarioList.Response response) { }
 }

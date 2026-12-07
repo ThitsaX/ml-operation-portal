@@ -21,22 +21,24 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.thitsaworks.operation_portal.component.misc.exception.DomainException;
-import com.thitsaworks.operation_portal.core.catalyst.api.fee.GetScenarios.Scenario;
+import com.thitsaworks.operation_portal.core.catalyst.api.fee.GetScenarioList.Scenario;
 import com.thitsaworks.operation_portal.usecase.operation_portal.GetFeeScenarioList;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 
 import java.util.List;
 
 @RestController
-@ConditionalOnProperty(name = "CATALYST_ENABLED", havingValue = "true")
+@ConditionalOnProperty(
+    name = "CATALYST_ENABLED",
+    havingValue = "true")
 @RequiredArgsConstructor
 public class GetFeeScenarioListController {
 
@@ -48,15 +50,12 @@ public class GetFeeScenarioListController {
 
     @GetMapping(value = "/secured/catalyst/getFeeScenarioList")
     public ResponseEntity<Response> execute(@RequestParam(
-                                                value = "active",
-                                                required = false) String active,
-                                            @RequestParam(
-                                                value = "page",
-                                                required = false) Integer page,
-                                            @RequestParam(
-                                                value = "pageSize",
-                                                required = false) Integer pageSize)
-        throws DomainException, JsonProcessingException {
+        value = "active",
+        required = false) String active, @RequestParam(
+        value = "page",
+        required = false) Integer page, @RequestParam(
+        value = "pageSize",
+        required = false) Integer pageSize) throws DomainException, JsonProcessingException {
 
         LOG.info(
             "Get Fee Scenario List Request : active=[{}], page=[{}], pageSize=[{}]", active,

@@ -18,7 +18,7 @@ package com.thitsaworks.operation_portal.api.operation.portal;
 import com.thitsaworks.operation_portal.component.infra.vault.Vault;
 import com.thitsaworks.operation_portal.core.catalyst.CatalystClient;
 import com.thitsaworks.operation_portal.core.catalyst.CatalystConfiguration;
-import com.thitsaworks.operation_portal.core.catalyst.api.fee.GetScenarios;
+import com.thitsaworks.operation_portal.core.catalyst.api.fee.GetScenarioList;
 import com.thitsaworks.operation_portal.core.catalyst.exception.CatalystErrors;
 import com.thitsaworks.operation_portal.core.catalyst.exception.CatalystException;
 import org.junit.jupiter.api.Test;
@@ -39,7 +39,7 @@ class VaultBasedApplicationSettingsTest {
 
         var client = new CatalystClient(settings);
         var failure = assertThrows(CatalystException.class,
-            () -> client.getScenarios(new GetScenarios.Request(null, null, null)));
+            () -> client.getScenarios(new GetScenarioList.Request(null, null, null)));
         assertEquals(CatalystErrors.FEE_DISABLED, failure.getErrorMessage());
     }
 
@@ -51,7 +51,7 @@ class VaultBasedApplicationSettingsTest {
         var vault = new Vault("http://localhost:8200", "test-token", "operation_portal") {
             @Override
             public <T> T get(String path, Class<T> template) {
-                assertEquals("fee/settings", path);
+                assertEquals("catalyst/settings", path);
                 return template.cast(settings);
             }
         };

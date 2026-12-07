@@ -19,7 +19,7 @@ import com.thitsaworks.operation_portal.component.misc.annotation.ActionMetadata
 import com.thitsaworks.operation_portal.component.misc.exception.DomainException;
 import com.thitsaworks.operation_portal.component.misc.util.ActionCategory;
 import com.thitsaworks.operation_portal.core.catalyst.CatalystClient;
-import com.thitsaworks.operation_portal.core.catalyst.api.fee.GetScenarios;
+import com.thitsaworks.operation_portal.core.catalyst.api.fee.GetScenarioList;
 import com.thitsaworks.operation_portal.core.iam.cache.PrincipalCache;
 import com.thitsaworks.operation_portal.usecase.OperationPortalUseCase;
 import com.thitsaworks.operation_portal.usecase.operation_portal.GetFeeScenarioList;
@@ -44,6 +44,6 @@ public class GetFeeScenarioListHandler
     @Override
     protected Output onExecute(Input input) throws DomainException {
         return new Output(this.catalystClient.getScenarios(
-            new GetScenarios.Request(input.active(), input.page(), input.pageSize())));
+            new GetScenarioList.Request(input.active(), input.page(), input.pageSize())));
     }
 }

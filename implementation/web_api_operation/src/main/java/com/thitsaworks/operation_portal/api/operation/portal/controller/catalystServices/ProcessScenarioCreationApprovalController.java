@@ -44,7 +44,9 @@ import java.io.Serializable;
 import java.net.ConnectException;
 
 @RestController
-@ConditionalOnProperty(name = "CATALYST_ENABLED", havingValue = "true")
+@ConditionalOnProperty(
+    name = "CATALYST_ENABLED",
+    havingValue = "true")
 @RequiredArgsConstructor
 public class ProcessScenarioCreationApprovalController {
 

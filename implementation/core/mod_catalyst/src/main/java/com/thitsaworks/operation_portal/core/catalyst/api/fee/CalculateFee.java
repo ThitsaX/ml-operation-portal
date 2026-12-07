@@ -27,6 +27,8 @@ public final class CalculateFee {
 
     public record Request(BigDecimal amount, String currency, String scenario) { }
 
+    public record WithPolicyRequest(BigDecimal amount, Long feePolicyId) { }
+
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record Response(FeeCalculationResult feeCalculationResultData) { }
 

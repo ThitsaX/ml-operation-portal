@@ -16,7 +16,6 @@
 package com.thitsaworks.operation_portal.usecase.operation_portal;
 
 import com.thitsaworks.operation_portal.component.misc.usecase.UseCase;
-import com.thitsaworks.operation_portal.core.catalyst.api.fee.GetFeePolicies;
 
 import java.util.List;
 
@@ -24,5 +23,5 @@ public interface GetFeePolicyList extends UseCase<GetFeePolicyList.Input, GetFee
 
     record Input(String currency) { }
 
-    record Output(List<GetFeePolicies.Response> response) { }
+    record Output(List<com.thitsaworks.operation_portal.core.catalyst.api.fee.GetFeePolicyList.Response> response) { }
 }

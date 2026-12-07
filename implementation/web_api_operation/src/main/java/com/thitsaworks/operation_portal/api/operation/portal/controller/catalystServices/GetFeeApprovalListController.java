@@ -25,37 +25,46 @@ import com.thitsaworks.operation_portal.usecase.operation_portal.GetFeeApprovalL
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 
 import java.io.Serializable;
 import java.util.Comparator;
 import java.util.List;
 
 @RestController
-@ConditionalOnProperty(name = "CATALYST_ENABLED", havingValue = "true")
+@ConditionalOnProperty(
+    name = "CATALYST_ENABLED",
+    havingValue = "true")
 @RequiredArgsConstructor
 public class GetFeeApprovalListController {
 
     private static final Logger LOG = LoggerFactory.getLogger(GetFeeApprovalListController.class);
 
     private final GetFeeApprovalList getFeeApprovalList;
+
     private final ObjectMapper objectMapper;
 
     @GetMapping(value = "/secured/catalyst/getFeeApprovalList")
     public ResponseEntity<Response> execute() throws DomainException, JsonProcessingException {
 
         var output = this.getFeeApprovalList.execute(new GetFeeApprovalList.Input());
-        var response = new Response(output.pendingApprovalList().stream()
-            .sorted(Comparator.comparing(GetFeeApprovalList.Output.FeeApproval::requestedDateTime)
-                              .reversed())
-            .map(FeeApproval::new)
-            .toList());
+        var response = new Response(output
+                                        .pendingApprovalList()
+                                        .stream()
+                                        .sorted(Comparator
+                                                    .comparing(
+                                                        GetFeeApprovalList.Output.FeeApproval::requestedDateTime)
+                                                    .reversed())
+                                        .map(FeeApproval::new)
+                                        .toList());
 
-        LOG.info("Get Fee Approval List Response : [{}]", this.objectMapper.writeValueAsString(response));
+        LOG.info(
+            "Get Fee Approval List Response : [{}]",
+            this.objectMapper.writeValueAsString(response));
 
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
@@ -81,17 +90,19 @@ public class GetFeeApprovalListController {
 
         private FeeApproval(GetFeeApprovalList.Output.FeeApproval approval) {
 
-            this(approval.approvalRequestId().getEntityId().toString(),
-                 approval.requestedAction(), approval.scenario(), approval.currency(),
-                 approval.policyTarget(), approval.requestedBy(),
-                 approval.requestedDateTime().getEpochSecond(), approval.respondedBy(),
-                 approval.respondedDateTime() == null ? null : approval.respondedDateTime().getEpochSecond(),
-                 approval.action().name(), approval.requestCategory(),
-                 switch (approval.action()) {
-                     case PENDING -> "Awaiting approval";
-                     case APPROVED -> "Applied";
-                     case REJECTED -> "Rejected";
-                 });
+            this(
+                approval.approvalRequestId().getEntityId().toString(), approval.requestedAction(),
+                approval.scenario(), approval.currency(), approval.policyTarget(),
+                approval.requestedBy(), approval.requestedDateTime().getEpochSecond(),
+                approval.respondedBy(), approval.respondedDateTime() == null ? null :
+                                            approval.respondedDateTime().getEpochSecond(),
+                approval.action().name(), approval.requestCategory(), switch (approval.action()) {
+                    case PENDING -> "Awaiting approval";
+                    case APPROVED -> "Applied";
+                    case REJECTED -> "Rejected";
+                });
         }
+
     }
+
 }

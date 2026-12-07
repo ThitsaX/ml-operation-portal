@@ -13,6 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+
 package com.thitsaworks.operation_portal.core.catalyst;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
@@ -29,9 +30,9 @@ import com.thitsaworks.operation_portal.core.catalyst.api.fee.CreateScenario;
 import com.thitsaworks.operation_portal.core.catalyst.api.fee.DisableScenario;
 import com.thitsaworks.operation_portal.core.catalyst.api.fee.EnableScenario;
 import com.thitsaworks.operation_portal.core.catalyst.api.fee.GetCurrentFeePolicy;
-import com.thitsaworks.operation_portal.core.catalyst.api.fee.GetFeePolicies;
-import com.thitsaworks.operation_portal.core.catalyst.api.fee.GetPolicySchedules;
-import com.thitsaworks.operation_portal.core.catalyst.api.fee.GetScenarios;
+import com.thitsaworks.operation_portal.core.catalyst.api.fee.GetFeePolicyList;
+import com.thitsaworks.operation_portal.core.catalyst.api.fee.GetPolicyScheduleList;
+import com.thitsaworks.operation_portal.core.catalyst.api.fee.GetScenarioList;
 import com.thitsaworks.operation_portal.core.catalyst.api.fee.RemovePolicySchedule;
 import com.thitsaworks.operation_portal.core.catalyst.api.fee.TemplatizeFeePolicy;
 import com.thitsaworks.operation_portal.core.catalyst.error.CatalystErrorDecoder;
@@ -52,7 +53,9 @@ import java.util.List;
 public class CatalystClient {
 
     private final CatalystAdminService adminService;
+
     private final CatalystFeeService feeService;
+
     private final CatalystErrorDecoder errorDecoder;
 
     public CatalystClient(CatalystConfiguration.Settings settings) {
@@ -68,90 +71,128 @@ public class CatalystClient {
         objectMapper.setSerializationInclusion(JsonInclude.Include.NON_NULL);
         objectMapper.setSerializationInclusion(JsonInclude.Include.NON_EMPTY);
 
-        this.adminService = this.buildService(CatalystAdminService.class, settings.adminEndpoint(), objectMapper);
-        this.feeService = this.buildService(CatalystFeeService.class, settings.feeEndpoint(), objectMapper);
+        this.adminService = this.buildService(
+            CatalystAdminService.class, settings.adminEndpoint(), objectMapper);
+        this.feeService = this.buildService(
+            CatalystFeeService.class, settings.feeEndpoint(), objectMapper);
         this.errorDecoder = new CatalystErrorDecoder(objectMapper);
     }
 
-    public GetScenarios.Response getScenarios(GetScenarios.Request request) throws CatalystException {
-        return this.invoke(this.adminService, request,
-                           (service, value) -> service.getScenarios(value.active(), value.page(), value.pageSize()));
+    public GetScenarioList.Response getScenarios(GetScenarioList.Request request)
+        throws CatalystException {
+
+        return this.invoke(
+            this.adminService, request,
+            (service, value) -> service.getScenarios(
+                value.active(), value.page(), value.pageSize()));
     }
 
     public GetCurrentFeePolicy.Response getCurrentFeePolicy(GetCurrentFeePolicy.Request request)
         throws CatalystException {
-        return this.invoke(this.adminService, request,
-                           (service, value) -> service.getCurrentFeePolicy(value.scenarioId()));
+
+        return this.invoke(
+            this.adminService, request,
+            (service, value) -> service.getCurrentFeePolicy(value.scenarioId()));
     }
 
-    public GetPolicySchedules.Response getPolicySchedules(GetPolicySchedules.Request request)
+    public GetPolicyScheduleList.Response getPolicySchedules(GetPolicyScheduleList.Request request)
         throws CatalystException {
-        return this.invoke(this.adminService, request,
-                           (service, value) -> service.getPolicySchedules(value.scenarioId(), value.page(), value.pageSize()));
+
+        return this.invoke(
+            this.adminService, request,
+            (service, value) -> service.getPolicySchedules(
+                value.scenarioId(), value.page(), value.pageSize()));
     }
 
-    public List<GetFeePolicies.Response> getFeePolicies(GetFeePolicies.Request request) throws CatalystException {
-        return this.invoke(this.adminService, request,
-                           (service, value) -> service.getFeePolicies(value.currency()));
+    public List<GetFeePolicyList.Response> getFeePolicies(GetFeePolicyList.Request request)
+        throws CatalystException {
+
+        return this.invoke(
+            this.adminService, request,
+            (service, value) -> service.getFeePolicies(value.currency()));
     }
 
     public CreateFeeSplitSet.Response createFeeSplitSet(CreateFeeSplitSet.Request request)
         throws CatalystException {
+
         return this.invoke(this.adminService, request, CatalystAdminService::createFeeSplitSet);
     }
 
-    public CreateFeePolicy.Response createFeePolicy(CreateFeePolicy.Request request) throws CatalystException {
+    public CreateFeePolicy.Response createFeePolicy(CreateFeePolicy.Request request)
+        throws CatalystException {
+
         return this.invoke(this.adminService, request, CatalystAdminService::createFeePolicy);
     }
 
     public TemplatizeFeePolicy.Response templatizeFeePolicy(TemplatizeFeePolicy.Request request)
         throws CatalystException {
+
         return this.invoke(this.adminService, request, CatalystAdminService::templatizeFeePolicy);
     }
 
     public CreateScenario.Response createScenario(CreateScenario.Request request)
         throws CatalystException {
+
         return this.invoke(this.adminService, request, CatalystAdminService::createScenario);
     }
 
     public AddPolicySchedule.Response addPolicySchedule(AddPolicySchedule.Request request)
         throws CatalystException {
+
         return this.invoke(this.adminService, request, CatalystAdminService::addPolicySchedule);
     }
 
     public RemovePolicySchedule.Response removePolicySchedule(RemovePolicySchedule.Request request)
         throws CatalystException {
+
         return this.invoke(this.adminService, request, CatalystAdminService::removePolicySchedule);
     }
 
-    public DisableScenario.Response disableScenario(DisableScenario.Request request) throws CatalystException {
+    public DisableScenario.Response disableScenario(DisableScenario.Request request)
+        throws CatalystException {
+
         return this.invoke(this.adminService, request, CatalystAdminService::disableScenario);
     }
 
-    public EnableScenario.Response enableScenario(EnableScenario.Request request) throws CatalystException {
+    public EnableScenario.Response enableScenario(EnableScenario.Request request)
+        throws CatalystException {
+
         return this.invoke(this.adminService, request, CatalystAdminService::enableScenario);
     }
 
-    public CalculateFee.Response calculateFee(CalculateFee.Request request) throws CatalystException {
+    public CalculateFee.Response calculateFee(CalculateFee.Request request)
+        throws CatalystException {
+
         return this.invoke(this.feeService, request, CatalystFeeService::calculateFee);
+    }
+
+    public CalculateFee.Response calculateFeeWithPolicy(CalculateFee.WithPolicyRequest request)
+        throws CatalystException {
+
+        return this.invoke(this.feeService, request, CatalystFeeService::calculateFeeWithPolicy);
+    }
+
+    public GetCurrentFeePolicy.Response getFeePolicy(Long feePolicyId) throws CatalystException {
+
+        return this.invoke(this.adminService, feePolicyId, CatalystAdminService::getFeePolicy);
     }
 
     private <SERVICE> SERVICE buildService(Class<SERVICE> serviceType,
                                            String endpoint,
                                            ObjectMapper objectMapper) {
+
         return new RetrofitServiceBuilder<>(serviceType, endpoint)
                    .withHttpLogging(HttpLoggingInterceptor.Level.BODY, true)
-                   .withConverterFactories(new NullOrEmptyConverterFactory(),
-                                           ScalarsConverterFactory.create(),
-                                           JacksonConverterFactory.create(objectMapper))
+                   .withConverterFactories(
+                       new NullOrEmptyConverterFactory(), ScalarsConverterFactory.create(),
+                       JacksonConverterFactory.create(objectMapper))
                    .withTimeouts(120, 120, 120)
                    .build();
     }
 
-    private <SERVICE, REQUEST, RESPONSE> RESPONSE invoke(
-        SERVICE service,
-        REQUEST request,
-        RetrofitRunner.Invocation<SERVICE, REQUEST, RESPONSE> invocation)
+    private <SERVICE, REQUEST, RESPONSE> RESPONSE invoke(SERVICE service,
+                                                         REQUEST request,
+                                                         RetrofitRunner.Invocation<SERVICE, REQUEST, RESPONSE> invocation)
         throws CatalystException {
 
         if (service == null) {
@@ -171,4 +212,5 @@ public class CatalystClient {
             throw new CatalystException(CatalystErrors.API_ERROR.description(description));
         }
     }
+
 }

@@ -24,4 +24,7 @@ public interface CatalystFeeService {
 
     @POST("/fees/calculate")
     Call<CalculateFee.Response> calculateFee(@Body CalculateFee.Request request);
+
+    @POST("/fees/calculate-with-policy")
+    Call<CalculateFee.Response> calculateFeeWithPolicy(@Body CalculateFee.WithPolicyRequest request);
 }

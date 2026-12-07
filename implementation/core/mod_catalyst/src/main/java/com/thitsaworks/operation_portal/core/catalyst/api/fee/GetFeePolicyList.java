@@ -17,22 +17,12 @@ package com.thitsaworks.operation_portal.core.catalyst.api.fee;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
-import java.util.List;
+public final class GetFeePolicyList {
 
-public final class GetScenarios {
+    private GetFeePolicyList() { }
 
-    private GetScenarios() { }
-
-    public record Request(String active, Integer page, Integer pageSize) { }
+    public record Request(String currency) { }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
-    public record Response(List<Scenario> scenarios, long total, int totalPages) {
-
-        public Response {
-            scenarios = scenarios == null ? List.of() : scenarios;
-        }
-    }
-
-    @JsonIgnoreProperties(ignoreUnknown = true)
-    public record Scenario(String id, String name, String currency, boolean active) { }
+    public record Response(String id, String name, String transactionCurrency) { }
 }

@@ -21,8 +21,12 @@ For the approval collection, send a request before its matching process call. Po
 | `GET /secured/catalyst/getCurrentFeePolicy?scenarioId={scenarioId}` | Admin | `GET /scenarios/get-current-fee-policy` |
 | `GET /secured/catalyst/getFeePolicyScheduleList?scenarioId={scenarioId}&page={page}&pageSize={pageSize}` | Admin | `GET /scenarios/get-schedules` |
 | `GET /secured/catalyst/getFeePolicyList?currency={currency}` | Admin | `GET /fee-policies` |
-| `POST /secured/catalyst/templatizeFeePolicy` | Admin | `POST /fee-policies/templatize` |
+| `GET /secured/catalyst/getFeePolicy?feePolicyId={feePolicyId}` | Admin | `GET /fee-policies/{policyId}` |
+| `GET /secured/catalyst/templatizeFeePolicy?feePolicyId={feePolicyId}` | Admin | `POST /fee-policies/templatize` |
 | `POST /secured/catalyst/calculateFee` | Fee | `POST /fees/calculate` |
+| `POST /secured/catalyst/calculateFeeWithPolicy` | Fee | `POST /fees/calculate-with-policy` |
+
+Templatizing takes the `feePolicyId` query parameter and returns the same shape as `getFeePolicy`, including each formula's full `feeSplitSet` and its `splits`. This requires the updated Catalyst templatize response. Calculating with a specific policy takes `{"amount":10000,"feePolicyId":"321"}`. Both are direct calls.
 
 In the GET routes, `active`, `currency`, `page`, and `pageSize` are optional. `scenarioId` is required for the current policy and schedule list.
 
@@ -99,7 +103,7 @@ Each tier supplies either a nonempty `splitSetInfoList` to create a split set or
 
 `CATALYST_ENABLED` defaults to `false` in Docker Compose and the application. In that mode, the portal skips the fee secret and leaves the Catalyst fee routes disabled.
 
-The local Vault init script seeds `operation_portal/fee/settings` with the values below. To enable fees, set the base URLs for your deployment in `fee/settings` under the portal's Vault KV v2 mount (`ENGINE_PATH`, usually `operation_portal`). Set `CATALYST_ENABLED: true` in the portal service's `environment` section in `docker-compose.yml` and recreate the container. The entrypoint passes the value to Java as a system property.
+The local Vault init script seeds `operation_portal/catalyst/settings` with the values below. To enable fees, set the base URLs for your deployment in `catalyst/settings` under the portal's Vault KV v2 mount (`ENGINE_PATH`, usually `operation_portal`). Set `CATALYST_ENABLED: true` in the portal service's `environment` section in `docker-compose.yml` and recreate the container. The entrypoint passes the value to Java as a system property.
 
 ```json
 {

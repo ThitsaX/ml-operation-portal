@@ -19,31 +19,20 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 import java.util.List;
 
-public final class GetPolicySchedules {
+public final class GetScenarioList {
 
-    private GetPolicySchedules() { }
+    private GetScenarioList() { }
 
-    public record Request(String scenarioId, Integer page, Integer pageSize) { }
+    public record Request(String active, Integer page, Integer pageSize) { }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
-    public record Response(List<PolicySchedule> policySchedules, long total, int totalPages) {
+    public record Response(List<Scenario> scenarios, long total, int totalPages) {
 
         public Response {
-            policySchedules = policySchedules == null ? List.of() : policySchedules;
+            scenarios = scenarios == null ? List.of() : scenarios;
         }
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
-    public record PolicySchedule(String scenarioId,
-                                 String policyScheduleId,
-                                 String feePolicyId,
-                                 String feePolicyName,
-                                 long startAt,
-                                 Status status) { }
-
-    public enum Status {
-        PREVIOUS,
-        CURRENT,
-        FUTURE
-    }
+    public record Scenario(String id, String name, String currency, String description, boolean active) { }
 }

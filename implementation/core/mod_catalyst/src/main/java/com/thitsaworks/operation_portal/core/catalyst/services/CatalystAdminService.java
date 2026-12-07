@@ -22,15 +22,16 @@ import com.thitsaworks.operation_portal.core.catalyst.api.fee.CreateScenario;
 import com.thitsaworks.operation_portal.core.catalyst.api.fee.DisableScenario;
 import com.thitsaworks.operation_portal.core.catalyst.api.fee.EnableScenario;
 import com.thitsaworks.operation_portal.core.catalyst.api.fee.GetCurrentFeePolicy;
-import com.thitsaworks.operation_portal.core.catalyst.api.fee.GetFeePolicies;
-import com.thitsaworks.operation_portal.core.catalyst.api.fee.GetPolicySchedules;
-import com.thitsaworks.operation_portal.core.catalyst.api.fee.GetScenarios;
+import com.thitsaworks.operation_portal.core.catalyst.api.fee.GetFeePolicyList;
+import com.thitsaworks.operation_portal.core.catalyst.api.fee.GetPolicyScheduleList;
+import com.thitsaworks.operation_portal.core.catalyst.api.fee.GetScenarioList;
 import com.thitsaworks.operation_portal.core.catalyst.api.fee.RemovePolicySchedule;
 import com.thitsaworks.operation_portal.core.catalyst.api.fee.TemplatizeFeePolicy;
 import retrofit2.Call;
 import retrofit2.http.Body;
 import retrofit2.http.GET;
 import retrofit2.http.POST;
+import retrofit2.http.Path;
 import retrofit2.http.Query;
 
 import java.util.List;
@@ -38,20 +39,23 @@ import java.util.List;
 public interface CatalystAdminService {
 
     @GET("/scenarios")
-    Call<GetScenarios.Response> getScenarios(@Query("active") String active,
-                                             @Query("page") Integer page,
-                                             @Query("pageSize") Integer pageSize);
+    Call<GetScenarioList.Response> getScenarios(@Query("active") String active,
+                                                @Query("page") Integer page,
+                                                @Query("pageSize") Integer pageSize);
 
     @GET("/scenarios/get-current-fee-policy")
     Call<GetCurrentFeePolicy.Response> getCurrentFeePolicy(@Query("scenarioId") String scenarioId);
 
     @GET("/scenarios/get-schedules")
-    Call<GetPolicySchedules.Response> getPolicySchedules(@Query("scenarioId") String scenarioId,
-                                                         @Query("page") Integer page,
-                                                         @Query("pageSize") Integer pageSize);
+    Call<GetPolicyScheduleList.Response> getPolicySchedules(@Query("scenarioId") String scenarioId,
+                                                            @Query("page") Integer page,
+                                                            @Query("pageSize") Integer pageSize);
 
     @GET("/fee-policies")
-    Call<List<GetFeePolicies.Response>> getFeePolicies(@Query("currency") String currency);
+    Call<List<GetFeePolicyList.Response>> getFeePolicies(@Query("currency") String currency);
+
+    @GET("/fee-policies/{policyId}")
+    Call<GetCurrentFeePolicy.Response> getFeePolicy(@Path("policyId") Long feePolicyId);
 
     @POST("/fee-splits/create")
     Call<CreateFeeSplitSet.Response> createFeeSplitSet(@Body CreateFeeSplitSet.Request request);

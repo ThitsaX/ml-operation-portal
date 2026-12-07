@@ -16,9 +16,7 @@
 package com.thitsaworks.operation_portal.core.catalyst.api.fee;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-
-import java.math.BigDecimal;
-import java.util.List;
+import com.thitsaworks.operation_portal.core.catalyst.api.fee.GetCurrentFeePolicy.FormulaSet;
 
 public final class TemplatizeFeePolicy {
 
@@ -27,13 +25,9 @@ public final class TemplatizeFeePolicy {
     public record Request(Long feePolicyId) { }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
-    public record Response(String name, String transactionCurrency, List<Formula> formulas) { }
+    public record Response(Long id,
+                           String name,
+                           String transactionCurrency,
+                           FormulaSet formulaSet) { }
 
-    @JsonIgnoreProperties(ignoreUnknown = true)
-    public record Formula(String name,
-                          BigDecimal amountGte,
-                          String type,
-                          BigDecimal value,
-                          String rounding,
-                          Long feeSplitSetId) { }
 }

@@ -16,31 +16,26 @@
 
 package com.thitsaworks.operation_portal.api.operation.portal.controller.catalystServices;
 
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.thitsaworks.operation_portal.api.operation.portal.controller.catalystServices.GetCurrentFeePolicyController.Response;
 import com.thitsaworks.operation_portal.component.misc.exception.DomainException;
-import com.thitsaworks.operation_portal.core.catalyst.api.fee.TemplatizeFeePolicy.Formula;
 import com.thitsaworks.operation_portal.core.catalyst.api.fee.TemplatizeFeePolicy.Request;
 import com.thitsaworks.operation_portal.usecase.operation_portal.TemplatizeFeePolicy;
-import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-
-import java.io.Serializable;
-import java.util.List;
 
 @RestController
-@ConditionalOnProperty(name = "CATALYST_ENABLED", havingValue = "true")
+@ConditionalOnProperty(
+    name = "CATALYST_ENABLED",
+    havingValue = "true")
 @RequiredArgsConstructor
 public class TemplatizeFeePolicyController {
 
@@ -50,54 +45,24 @@ public class TemplatizeFeePolicyController {
 
     private final ObjectMapper objectMapper;
 
-    @PostMapping(value = "/secured/catalyst/templatizeFeePolicy")
-    public ResponseEntity<Response> execute(@Valid @RequestBody TemplatizeFeePolicyRequest request)
+    @GetMapping(value = "/secured/catalyst/templatizeFeePolicy")
+    public ResponseEntity<Response> execute(@RequestParam("feePolicyId") Long feePolicyId)
         throws DomainException, JsonProcessingException {
 
-        LOG.info(
-            "Templatize Fee Policy Request : [{}]",
-            this.objectMapper.writeValueAsString(request));
+        LOG.info("Templatize Fee Policy Request : feePolicyId=[{}]", feePolicyId);
 
         var output = this.templatizeFeePolicy
-                         .execute(new TemplatizeFeePolicy.Input(new Request(request.feePolicyId())))
+                         .execute(new TemplatizeFeePolicy.Input(new Request(feePolicyId)))
                          .response();
-        var response = new Response(
-            output.name(), output.transactionCurrency(),
-            output.formulas().stream().map(FormulaResponse::new).toList());
+
+        var response = Response.from(
+            feePolicyId, output.name(), output.transactionCurrency(), output.formulaSet());
 
         LOG.info(
             "Templatize Fee Policy Response : [{}]",
             this.objectMapper.writeValueAsString(response));
 
         return new ResponseEntity<>(response, HttpStatus.OK);
-    }
-
-    @JsonIgnoreProperties(ignoreUnknown = true)
-    public record TemplatizeFeePolicyRequest(@NotNull @JsonProperty("feePolicyId") Long feePolicyId)
-        implements Serializable { }
-
-    @JsonIgnoreProperties(ignoreUnknown = true)
-    public record Response(@JsonProperty("name") String name,
-                           @JsonProperty("transactionCurrency") String transactionCurrency,
-                           @JsonProperty("formulas") List<FormulaResponse> formulas)
-        implements Serializable { }
-
-    @JsonIgnoreProperties(ignoreUnknown = true)
-    public record FormulaResponse(@JsonProperty("name") String name,
-                                  @JsonProperty("amountGte") java.math.BigDecimal amountGte,
-                                  @JsonProperty("type") String type,
-                                  @JsonProperty("value") java.math.BigDecimal value,
-                                  @JsonProperty("rounding") String rounding,
-                                  @JsonProperty("feeSplitSetId") String feeSplitSetId)
-        implements Serializable {
-
-        private FormulaResponse(Formula source) {
-
-            this(
-                source.name(), source.amountGte(), source.type(), source.value(), source.rounding(),
-                source.feeSplitSetId() == null ? null : source.feeSplitSetId().toString());
-        }
-
     }
 
 }
