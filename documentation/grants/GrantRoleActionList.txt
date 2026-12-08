@@ -260,7 +260,17 @@
                 "GetFeePolicy",
                 "CalculateFeeWithPolicy",
                 "GetRoundingTypeList",
-                "GetCurrencyList"
+                "GetCurrencyList",
+                "ProcessFeePolicyCreationApproval",
+                "ProcessFeePolicyScheduleRemovalApproval",
+                "ProcessScenarioActivationApproval",
+                "ProcessScenarioCreationApproval",
+                "ProcessScenarioDeactivationApproval",
+                "RequestFeePolicyCreationApproval",
+                "RequestFeePolicyScheduleRemovalApproval",
+                "RequestScenarioActivationApproval",
+                "RequestScenarioCreationApproval",
+                "RequestScenarioDeactivationApproval"
             ]
         },
         {
@@ -337,7 +347,12 @@
                 "GetFeePolicy",
                 "CalculateFeeWithPolicy",
                 "GetRoundingTypeList",
-                "GetCurrencyList"
+                "GetCurrencyList",
+                "RequestFeePolicyCreationApproval",
+                "RequestFeePolicyScheduleRemovalApproval",
+                "RequestScenarioActivationApproval",
+                "RequestScenarioCreationApproval",
+                "RequestScenarioDeactivationApproval"
             ]
         },
         {
