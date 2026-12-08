@@ -101,6 +101,124 @@
       ]
     },
     {
+      "name": "Get Currency List",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/secured/catalyst/getCurrencyList",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "secured",
+            "catalyst",
+            "getCurrencyList"
+          ],
+          "query": []
+        }
+      },
+      "response": [
+        {
+          "name": "200 OK",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/secured/catalyst/getCurrencyList",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "secured",
+                "catalyst",
+                "getCurrencyList"
+              ],
+              "query": []
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "[\n  \"GNF\",\n  \"USD\"\n]"
+        }
+      ]
+    },
+    {
+      "name": "Get Rounding Type List",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/secured/catalyst/getRoundingTypeList",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "secured",
+            "catalyst",
+            "getRoundingTypeList"
+          ],
+          "query": []
+        }
+      },
+      "response": [
+        {
+          "name": "200 OK",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/secured/catalyst/getRoundingTypeList",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "secured",
+                "catalyst",
+                "getRoundingTypeList"
+              ],
+              "query": []
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "[\n  \"HALF_UP\",\n  \"HALF_DOWN\",\n  \"UP\",\n  \"DOWN\"\n]"
+        }
+      ]
+    },
+    {
       "name": "Get Fee Scenario List",
       "request": {
         "method": "GET",

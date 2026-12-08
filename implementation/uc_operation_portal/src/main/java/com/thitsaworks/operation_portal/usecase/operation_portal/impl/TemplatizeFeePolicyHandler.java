@@ -13,18 +13,15 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+
 package com.thitsaworks.operation_portal.usecase.operation_portal.impl;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.thitsaworks.operation_portal.component.misc.annotation.ActionMetadata;
 import com.thitsaworks.operation_portal.component.misc.exception.DomainException;
 import com.thitsaworks.operation_portal.component.misc.util.ActionCategory;
-import com.thitsaworks.operation_portal.core.audit.command.CreateExceptionAuditCommand;
-import com.thitsaworks.operation_portal.core.audit.command.CreateInputAuditCommand;
-import com.thitsaworks.operation_portal.core.audit.command.CreateOutputAuditCommand;
 import com.thitsaworks.operation_portal.core.catalyst.CatalystClient;
 import com.thitsaworks.operation_portal.core.iam.cache.PrincipalCache;
-import com.thitsaworks.operation_portal.usecase.OperationPortalAuditableUseCase;
+import com.thitsaworks.operation_portal.usecase.OperationPortalUseCase;
 import com.thitsaworks.operation_portal.usecase.operation_portal.TemplatizeFeePolicy;
 import com.thitsaworks.operation_portal.usecase.util.action.ActionAuthorizationManager;
 import org.springframework.stereotype.Service;
@@ -32,21 +29,23 @@ import org.springframework.stereotype.Service;
 @Service
 @ActionMetadata(category = ActionCategory.CATALYST)
 public class TemplatizeFeePolicyHandler
-    extends OperationPortalAuditableUseCase<TemplatizeFeePolicy.Input, TemplatizeFeePolicy.Output>
+    extends OperationPortalUseCase<TemplatizeFeePolicy.Input, TemplatizeFeePolicy.Output>
     implements TemplatizeFeePolicy {
+
     private final CatalystClient catalystClient;
-    public TemplatizeFeePolicyHandler(CreateInputAuditCommand createInputAuditCommand,
-                                     CreateOutputAuditCommand createOutputAuditCommand,
-                                     CreateExceptionAuditCommand createExceptionAuditCommand,
-                                     ObjectMapper objectMapper,
-                                     PrincipalCache cache,
-                                     ActionAuthorizationManager authorization,
-                                     CatalystClient client) {
-        super(createInputAuditCommand, createOutputAuditCommand, createExceptionAuditCommand,
-              objectMapper, cache, authorization);
+
+    public TemplatizeFeePolicyHandler(PrincipalCache cache,
+                                      ActionAuthorizationManager authorization,
+                                      CatalystClient client) {
+
+        super(cache, authorization);
         this.catalystClient = client;
     }
-    @Override protected Output onExecute(Input input) throws DomainException {
+
+    @Override
+    protected Output onExecute(Input input) throws DomainException {
+
         return new Output(this.catalystClient.templatizeFeePolicy(input.request()));
     }
+
 }

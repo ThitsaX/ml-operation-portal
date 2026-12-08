@@ -38,6 +38,12 @@ import java.util.List;
 
 public interface CatalystAdminService {
 
+    @GET("/scenarios/currencies")
+    Call<List<String>> getCurrencies();
+
+    @GET("/rounding-types")
+    Call<List<String>> getRoundingTypes();
+
     @GET("/scenarios")
     Call<GetScenarioList.Response> getScenarios(@Query("active") String active,
                                                 @Query("page") Integer page,

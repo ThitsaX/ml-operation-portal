@@ -22,6 +22,7 @@ import com.thitsaworks.operation_portal.component.misc.exception.ErrorMessage;
 import com.thitsaworks.operation_portal.component.misc.retrofit.RetrofitRunner;
 import com.thitsaworks.operation_portal.component.misc.retrofit.RetrofitServiceBuilder;
 import com.thitsaworks.operation_portal.component.misc.retrofit.converter.NullOrEmptyConverterFactory;
+import com.thitsaworks.operation_portal.core.catalyst.api.currency.GetCurrencies;
 import com.thitsaworks.operation_portal.core.catalyst.api.fee.AddPolicySchedule;
 import com.thitsaworks.operation_portal.core.catalyst.api.fee.CalculateFee;
 import com.thitsaworks.operation_portal.core.catalyst.api.fee.CreateFeePolicy;
@@ -35,6 +36,7 @@ import com.thitsaworks.operation_portal.core.catalyst.api.fee.GetPolicyScheduleL
 import com.thitsaworks.operation_portal.core.catalyst.api.fee.GetScenarioList;
 import com.thitsaworks.operation_portal.core.catalyst.api.fee.RemovePolicySchedule;
 import com.thitsaworks.operation_portal.core.catalyst.api.fee.TemplatizeFeePolicy;
+import com.thitsaworks.operation_portal.core.catalyst.api.rounding.GetRoundingTypes;
 import com.thitsaworks.operation_portal.core.catalyst.error.CatalystErrorDecoder;
 import com.thitsaworks.operation_portal.core.catalyst.error.CatalystErrorResponse;
 import com.thitsaworks.operation_portal.core.catalyst.exception.CatalystErrors;
@@ -84,7 +86,20 @@ public class CatalystClient {
         return this.invoke(
             this.adminService, request,
             (service, value) -> service.getScenarios(
-                value.active(), value.page(), value.pageSize()));
+                value.active(), value.page(),
+                value.pageSize()));
+    }
+
+    public List<String> getCurrencies(GetCurrencies.Request request) throws CatalystException {
+
+        return this.invoke(this.adminService, request, (service, value) -> service.getCurrencies());
+    }
+
+    public List<String> getRoundingTypes(GetRoundingTypes.Request request)
+        throws CatalystException {
+
+        return this.invoke(
+            this.adminService, request, (service, value) -> service.getRoundingTypes());
     }
 
     public GetCurrentFeePolicy.Response getCurrentFeePolicy(GetCurrentFeePolicy.Request request)
@@ -101,7 +116,8 @@ public class CatalystClient {
         return this.invoke(
             this.adminService, request,
             (service, value) -> service.getPolicySchedules(
-                value.scenarioId(), value.page(), value.pageSize()));
+                value.scenarioId(), value.page(),
+                value.pageSize()));
     }
 
     public List<GetFeePolicyList.Response> getFeePolicies(GetFeePolicyList.Request request)

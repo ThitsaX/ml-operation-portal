@@ -4,7 +4,7 @@ The operation portal proxies Catalyst Admin and Catalyst Fee APIs through authen
 
 ## Postman collections
 
-- [Catalyst GET APIs](vault/CatalystGetApis.postman_collection.json) includes the five read endpoints, query parameters, and example responses.
+- [Catalyst GET APIs](vault/CatalystGetApis.postman_collection.json) includes the read endpoints, query parameters, and example responses.
 - [Catalyst Fee Approvals](vault/CatalystFeeApprovals.postman_collection.json) includes all ten request and process endpoints, with example request and response JSON.
 
 Import both JSON files into Postman. Set `baseUrl` to the Operation Portal API URL without a trailing slash. Set `requesterAccessKey` and `requesterSecretKey` in your local Postman environment. For approval decisions, also set `approverAccessKey` and `approverSecretKey` for a separate authorized user. The collections use these values to sign requests.
@@ -17,6 +17,8 @@ For the approval collection, send a request before its matching process call. Po
 
 | Operation portal endpoint | Catalyst service | Upstream endpoint |
 | --- | --- | --- |
+| `GET /secured/catalyst/getCurrencyList` | Admin | `GET /scenarios/currencies` |
+| `GET /secured/catalyst/getRoundingTypeList` | Admin | `GET /rounding-types` |
 | `GET /secured/catalyst/getFeeScenarioList?active={active}&page={page}&pageSize={pageSize}` | Admin | `GET /scenarios` |
 | `GET /secured/catalyst/getCurrentFeePolicy?scenarioId={scenarioId}` | Admin | `GET /scenarios/get-current-fee-policy` |
 | `GET /secured/catalyst/getFeePolicyScheduleList?scenarioId={scenarioId}&page={page}&pageSize={pageSize}` | Admin | `GET /scenarios/get-schedules` |

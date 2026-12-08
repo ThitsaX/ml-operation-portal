@@ -120,13 +120,34 @@
                 "SubmitParticipantBalance",
                 "UpdateGreeting",
                 "UpdateParticipantAmount",
-                "UpdateParticipantStatus"
+                "UpdateParticipantStatus",
+                "CalculateFee",
+                "GetCurrentFeePolicy",
+                "GetFeeApprovalList",
+                "GetFeePolicyList",
+                "GetFeePolicyScheduleList",
+                "GetFeeScenarioList",
+                "ProcessFeePolicyCreationApproval",
+                "ProcessFeePolicyScheduleRemovalApproval",
+                "ProcessScenarioActivationApproval",
+                "ProcessScenarioCreationApproval",
+                "ProcessScenarioDeactivationApproval",
+                "RequestFeePolicyCreationApproval",
+                "RequestFeePolicyScheduleRemovalApproval",
+                "RequestScenarioActivationApproval",
+                "RequestScenarioCreationApproval",
+                "RequestScenarioDeactivationApproval",
+                "TemplatizeFeePolicy",
+                "GetFeePolicy",
+                "CalculateFeeWithPolicy",
+                "GetRoundingTypeList",
+                "GetCurrencyList"
             ]
         },
         {
             "roleName": "DFSP-Operation",
             "actionCodeList": [
-                 "ChangeCurrentPassword",
+                "ChangeCurrentPassword",
                 "CreateContact",
                 "GenerateAuditReport",
                 "GenerateSettlementDetailReport",
@@ -228,7 +249,18 @@
                 "ModifySchedulerConfig",
                 "RemoveContact",
                 "RemoveLiquidityProfile",
-                "SyncHubParticipantsToPortal"
+                "SyncHubParticipantsToPortal",
+                "CalculateFee",
+                "GetCurrentFeePolicy",
+                "GetFeeApprovalList",
+                "GetFeePolicyList",
+                "GetFeePolicyScheduleList",
+                "GetFeeScenarioList",
+                "TemplatizeFeePolicy",
+                "GetFeePolicy",
+                "CalculateFeeWithPolicy",
+                "GetRoundingTypeList",
+                "GetCurrencyList"
             ]
         },
         {
@@ -294,7 +326,18 @@
                 "ModifyNdcThresholdApprovalAction",
                 "ModifyDfspThresholdConfiguration",
                 "SyncHubParticipantsToPortal",
-                "SubmitNdcThresholdApproval"
+                "SubmitNdcThresholdApproval",
+                "CalculateFee",
+                "GetCurrentFeePolicy",
+                "GetFeeApprovalList",
+                "GetFeePolicyList",
+                "GetFeePolicyScheduleList",
+                "GetFeeScenarioList",
+                "TemplatizeFeePolicy",
+                "GetFeePolicy",
+                "CalculateFeeWithPolicy",
+                "GetRoundingTypeList",
+                "GetCurrencyList"
             ]
         },
         {
@@ -352,7 +395,18 @@
                 "GetThresholdDetailList",
                 "GetThresholdDetail",
                 "GetDfspVisualConfigList",
-                "SyncHubParticipantsToPortal"
+                "SyncHubParticipantsToPortal",
+                "CalculateFee",
+                "GetCurrentFeePolicy",
+                "GetFeeApprovalList",
+                "GetFeePolicyList",
+                "GetFeePolicyScheduleList",
+                "GetFeeScenarioList",
+                "TemplatizeFeePolicy",
+                "GetFeePolicy",
+                "CalculateFeeWithPolicy",
+                "GetRoundingTypeList",
+                "GetCurrencyList"
             ]
         },
         {

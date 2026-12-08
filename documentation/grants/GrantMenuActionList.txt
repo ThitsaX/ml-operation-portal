@@ -131,7 +131,8 @@
             "actionCodeList": [
                 "GetPendingApprovalList",
                 "ModifyApprovalAction",
-                "GetNdcThresholdApprovalList"
+                "GetNdcThresholdApprovalList",
+                "GetFeeApprovalList"
             ]
         },
         {
@@ -165,6 +166,12 @@
                 "GetRoleList",
                 "GetActionListByRole",
                 "ModifyRoleGrantList"
+            ]
+        },
+        {
+            "menuName": "Fee Engine Settings",
+            "actionCodeList": [
+                 "GetFeeScenarioList"
             ]
         }
     ]
