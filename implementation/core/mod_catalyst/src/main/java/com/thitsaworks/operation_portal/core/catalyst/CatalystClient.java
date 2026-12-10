@@ -25,6 +25,7 @@ import com.thitsaworks.operation_portal.component.misc.retrofit.converter.NullOr
 import com.thitsaworks.operation_portal.core.catalyst.api.currency.GetCurrencies;
 import com.thitsaworks.operation_portal.core.catalyst.api.fee.AddPolicySchedule;
 import com.thitsaworks.operation_portal.core.catalyst.api.fee.CalculateFee;
+import com.thitsaworks.operation_portal.core.catalyst.api.fee.CreateAndScheduleFeePolicy;
 import com.thitsaworks.operation_portal.core.catalyst.api.fee.CreateFeePolicy;
 import com.thitsaworks.operation_portal.core.catalyst.api.fee.CreateFeeSplitSet;
 import com.thitsaworks.operation_portal.core.catalyst.api.fee.CreateScenario;
@@ -86,8 +87,7 @@ public class CatalystClient {
         return this.invoke(
             this.adminService, request,
             (service, value) -> service.getScenarios(
-                value.active(), value.page(),
-                value.pageSize()));
+                value.active(), value.page(), value.pageSize()));
     }
 
     public List<String> getCurrencies(GetCurrencies.Request request) throws CatalystException {
@@ -116,8 +116,7 @@ public class CatalystClient {
         return this.invoke(
             this.adminService, request,
             (service, value) -> service.getPolicySchedules(
-                value.scenarioId(), value.page(),
-                value.pageSize()));
+                value.scenarioId(), value.page(), value.pageSize()));
     }
 
     public List<GetFeePolicyList.Response> getFeePolicies(GetFeePolicyList.Request request)
@@ -138,6 +137,13 @@ public class CatalystClient {
         throws CatalystException {
 
         return this.invoke(this.adminService, request, CatalystAdminService::createFeePolicy);
+    }
+
+    public CreateAndScheduleFeePolicy.Response createAndScheduleFeePolicy(CreateAndScheduleFeePolicy.Request request)
+        throws CatalystException {
+
+        return this.invoke(
+            this.adminService, request, CatalystAdminService::createAndScheduleFeePolicy);
     }
 
     public TemplatizeFeePolicy.Response templatizeFeePolicy(TemplatizeFeePolicy.Request request)

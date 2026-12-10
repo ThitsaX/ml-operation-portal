@@ -17,6 +17,7 @@ package com.thitsaworks.operation_portal.core.catalyst.services;
 
 import com.thitsaworks.operation_portal.core.catalyst.api.fee.AddPolicySchedule;
 import com.thitsaworks.operation_portal.core.catalyst.api.fee.CreateFeePolicy;
+import com.thitsaworks.operation_portal.core.catalyst.api.fee.CreateAndScheduleFeePolicy;
 import com.thitsaworks.operation_portal.core.catalyst.api.fee.CreateFeeSplitSet;
 import com.thitsaworks.operation_portal.core.catalyst.api.fee.CreateScenario;
 import com.thitsaworks.operation_portal.core.catalyst.api.fee.DisableScenario;
@@ -68,6 +69,10 @@ public interface CatalystAdminService {
 
     @POST("/fee-policies/create")
     Call<CreateFeePolicy.Response> createFeePolicy(@Body CreateFeePolicy.Request request);
+
+    @POST("/fee-policies/create-and-schedule")
+    Call<CreateAndScheduleFeePolicy.Response> createAndScheduleFeePolicy(
+        @Body CreateAndScheduleFeePolicy.Request request);
 
     @POST("/fee-policies/templatize")
     Call<TemplatizeFeePolicy.Response> templatizeFeePolicy(@Body TemplatizeFeePolicy.Request request);

@@ -13,23 +13,19 @@ import com.thitsaworks.operation_portal.core.audit.command.CreateInputAuditComma
 import com.thitsaworks.operation_portal.core.audit.command.CreateOutputAuditCommand;
 import com.thitsaworks.operation_portal.core.catalyst.CatalystClient;
 import com.thitsaworks.operation_portal.core.catalyst.CatalystConfiguration;
-import com.thitsaworks.operation_portal.core.catalyst.api.fee.AddPolicySchedule;
-import com.thitsaworks.operation_portal.core.catalyst.api.fee.CreateFeePolicy;
-import com.thitsaworks.operation_portal.core.catalyst.api.fee.CreateFeeSplitSet;
+import com.thitsaworks.operation_portal.core.catalyst.api.fee.CreateAndScheduleFeePolicy;
 import com.thitsaworks.operation_portal.core.catalyst.exception.CatalystErrors;
 import com.thitsaworks.operation_portal.core.catalyst.exception.CatalystException;
 import com.thitsaworks.operation_portal.core.iam.cache.PrincipalCache;
 import com.thitsaworks.operation_portal.usecase.OperationPortalAuditableUseCase;
 import com.thitsaworks.operation_portal.usecase.operation_portal.approval.fee.ProcessFeePolicyCreationApproval;
 import com.thitsaworks.operation_portal.usecase.operation_portal.approval.fee.RequestFeePolicyCreationApproval.PolicyInfo;
-import com.thitsaworks.operation_portal.usecase.operation_portal.approval.fee.RequestFeePolicyCreationApproval.SplitInfo;
 import com.thitsaworks.operation_portal.usecase.operation_portal.approval.fee.support.FeeApprovalProcessSupport;
 import com.thitsaworks.operation_portal.usecase.util.action.ActionAuthorizationManager;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
 import java.util.ArrayList;
-import java.util.List;
 
 @Service
 @ActionMetadata(category = ActionCategory.APPROVAL_WORKFLOW)
@@ -88,52 +84,44 @@ public class ProcessFeePolicyCreationApprovalHandler
 
         validateEffectiveAt(effectiveAt, Instant.now(), this.allowNonFutureEffectiveAt);
 
-        var formulas = new ArrayList<CreateFeePolicy.Formula>();
+        var formulas = new ArrayList<CreateAndScheduleFeePolicy.Formula>();
 
         for (var formula : policyInfo.formulaInfoList()) {
 
-            Long splitSetId = formula.splitSetInfoList() == null ? formula.feeSplitSetId() :
-                                  this.createSplitSet(formula.splitSetInfoList());
-
-            if (splitSetId == null) {
+            if (formula.splitSetInfoList() == null && formula.feeSplitSetId() == null) {
                 throw new CatalystException(
                     CatalystErrors.FEE_CONFIG_NOT_FOUND.format(formula.name()));
             }
-            formulas.add(
-                new CreateFeePolicy.Formula(
-                    formula.name(), formula.amountGte(), formula.type(), formula.value(),
-                    formula.rounding(), splitSetId));
+
+            var splits = formula.splitSetInfoList() == null ? null : formula
+                                                                         .splitSetInfoList()
+                                                                         .stream()
+                                                                         .map(
+                                                                             split -> new CreateAndScheduleFeePolicy.Split(
+                                                                                 split.role(),
+                                                                                 split.type(),
+                                                                                 split.value(),
+                                                                                 split.isRemainderRecipient()))
+                                                                         .toList();
+
+            formulas.add(new CreateAndScheduleFeePolicy.Formula(
+                formula.name(), formula.amountGte(), formula.type(), formula.value(),
+                formula.rounding(),
+                formula.splitSetInfoList() == null ? formula.feeSplitSetId() : null, splits));
         }
 
-        var feePolicy = this.catalystClient.createFeePolicy(
-            new CreateFeePolicy.Request(
-                policyInfo.name(), policyInfo.transactionCurrency(),
-                formulas));
-
-        this.catalystClient.addPolicySchedule(
-            new AddPolicySchedule.Request(
-                scenarioId, effectiveAt.getEpochSecond(), feePolicy.feePolicyId()));
+        this.catalystClient.createAndScheduleFeePolicy(new CreateAndScheduleFeePolicy.Request(
+            scenarioId, effectiveAt.getEpochSecond(), policyInfo.name(),
+            policyInfo.transactionCurrency(), formulas));
     }
 
-    static void validateEffectiveAt(Instant effectiveAt, Instant approvalTime,
+    static void validateEffectiveAt(Instant effectiveAt,
+                                    Instant approvalTime,
                                     boolean allowNonFutureEffectiveAt) throws CatalystException {
 
         if (!allowNonFutureEffectiveAt && !effectiveAt.isAfter(approvalTime)) {
             throw new CatalystException(CatalystErrors.EFFECTIVE_AT_MUST_BE_IN_FUTURE);
         }
-    }
-
-    private CreateFeeSplitSet.Split toSplit(SplitInfo splitInfo) {
-
-        return new CreateFeeSplitSet.Split(
-            splitInfo.role(), splitInfo.type(), splitInfo.value(),
-            splitInfo.isRemainderRecipient());
-    }
-
-    private Long createSplitSet(List<SplitInfo> splits) throws CatalystException {
-
-        var request = new CreateFeeSplitSet.Request(splits.stream().map(this::toSplit).toList());
-        return this.catalystClient.createFeeSplitSet(request).feeSplitSetId();
     }
 
 }

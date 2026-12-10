@@ -13,6 +13,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.thitsaworks.operation_portal.core.catalyst.api.fee.AddPolicySchedule;
 import com.thitsaworks.operation_portal.core.catalyst.api.fee.CalculateFee;
+import com.thitsaworks.operation_portal.core.catalyst.api.fee.CreateAndScheduleFeePolicy;
 import com.thitsaworks.operation_portal.core.catalyst.api.fee.CreateScenario;
 import com.thitsaworks.operation_portal.core.catalyst.api.fee.GetCurrentFeePolicy;
 import com.thitsaworks.operation_portal.core.catalyst.api.fee.GetFeePolicyList;
@@ -31,6 +32,35 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class CatalystResponseContractTest {
 
     private final ObjectMapper objectMapper = new ObjectMapper();
+
+    @Test
+    void serializesAtomicFeePolicyCreationAndScheduleRequest() throws Exception {
+
+        var request = new CreateAndScheduleFeePolicy.Request(
+            915564747166846976L,
+            1796808352L,
+            "Payment Policy",
+            "MMK",
+            List.of(new CreateAndScheduleFeePolicy.Formula(
+                "Default Tier 1",
+                BigDecimal.ZERO,
+                "FIXED",
+                BigDecimal.ONE,
+                "HALF_UP",
+                null,
+                List.of(new CreateAndScheduleFeePolicy.Split(
+                    "PAYER_FSP", "FIXED", BigDecimal.ONE, false)))));
+
+        var json = this.objectMapper.readTree(this.objectMapper.writeValueAsString(request));
+
+        assertEquals(915564747166846976L, json.get("scenarioId").longValue());
+        assertTrue(json.get("effectiveAt").isIntegralNumber());
+        assertEquals(1796808352L, json.get("effectiveAt").longValue());
+        assertTrue(json.get("formulas").get(0).get("feeSplitSetId").isNull());
+        assertEquals(
+            "PAYER_FSP",
+            json.get("formulas").get(0).get("splits").get(0).get("role").textValue());
+    }
 
     @Test
     void serializesPolicyScheduleStartAtAsIntegerEpochSeconds() throws Exception {
