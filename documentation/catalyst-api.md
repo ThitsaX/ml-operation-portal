@@ -5,7 +5,7 @@ The operation portal proxies Catalyst Admin and Catalyst Fee APIs through authen
 ## Postman collections
 
 - [Catalyst GET APIs](vault/CatalystGetApis.postman_collection.json) includes the read endpoints, query parameters, and example responses.
-- [Catalyst Fee Approvals](vault/CatalystFeeApprovals.postman_collection.json) includes all ten request and process endpoints, with example request and response JSON.
+- [Catalyst Fee Approvals](vault/CatalystFeeApprovals.postman_collection.json) includes approval request and process endpoints, with example request and response JSON.
 
 Import both JSON files into Postman. Set `baseUrl` to the Operation Portal API URL without a trailing slash. Set `requesterAccessKey` and `requesterSecretKey` in your local Postman environment. For approval decisions, also set `approverAccessKey` and `approverSecretKey` for a separate authorized user. The collections use these values to sign requests.
 
@@ -36,11 +36,11 @@ In the GET routes, `active`, `currency`, `page`, and `pageSize` are optional. `s
 
 `GET /secured/catalyst/getFeeApprovalList` lists visible fee approvals across all statuses, newest first. It requires the `GetFeeApprovalList` permission and accepts no query parameters. Users with any fee approval process permission see the full fee approval list. Other users see only their own requests.
 
-The response uses the `pendingApprovalList` envelope from `GetPendingApprovalList`. Each row has a string `approvalRequestId`, epoch-second timestamps, and flat `scenario`, `currency`, `policyTarget`, and `applicationStatus` fields. Schedule removal uses the schedule ID as its target. The list reads scenario names and currencies from the saved approvals. Missing values are returned as `"unknown"`.
+The response uses the `pendingApprovalList` envelope from `GetPendingApprovalList`. Each row has a string `approvalRequestId`, epoch-second timestamps, and flat `scenario`, `currency`, `policyTarget`, and `applicationStatus` fields. Schedule removal uses the saved fee policy name as its target and falls back to the schedule ID for older approvals. The list reads scenario names and currencies from the saved approvals. Missing values are returned as `"unknown"`.
 
 Each route in the table uses `POST` and the prefix `/secured/catalyst/`. A request creates a pending approval. Processing an approval with `APPROVED` triggers the corresponding Catalyst operation.
 
-All five request routes require nonblank `scenarioName` and `currency` fields. The portal saves both and returns them as `scenario` and `currency` in the approval list. For scenario creation, Catalyst uses `scenarioName` as the name of the new scenario. For fee policy creation, `policyInfo.transactionCurrency` remains the transaction currency of the policy.
+All request routes require nonblank `scenarioName` and `currency` fields. The portal saves both and returns them as `scenario` and `currency` in the approval list. For scenario creation, Catalyst uses `scenarioName` as the name of the new scenario. For fee policy creation, `policyInfo.transactionCurrency` remains the transaction currency of the policy.
 
 | Operation | Request route | Process route |
 | --- | --- | --- |
@@ -48,7 +48,12 @@ All five request routes require nonblank `scenarioName` and `currency` fields. T
 | Scenario activation | `requestScenarioActivationApproval` | `processScenarioActivationApproval` |
 | Scenario deactivation | `requestScenarioDeactivationApproval` | `processScenarioDeactivationApproval` |
 | Fee policy creation and scheduling | `requestFeePolicyCreationApproval` | `processFeePolicyCreationApproval` |
+| Existing fee policy assignment | `requestFeePolicyAssignmentApproval` | `processFeePolicyAssignmentApproval` |
 | Fee policy schedule removal | `requestFeePolicyScheduleRemovalApproval` | `processFeePolicyScheduleRemovalApproval` |
+
+Existing fee policy assignment accepts `scenarioId`, `scenarioName`, `currency`, `feePolicyId`,
+`feePolicyName`, and the epoch-second `effectiveAt`. Approval creates a schedule using the existing
+fee policy ID; it does not create a new fee policy.
 
 ### Fee policy split sets
 

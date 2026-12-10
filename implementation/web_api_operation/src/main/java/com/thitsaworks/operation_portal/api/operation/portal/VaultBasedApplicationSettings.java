@@ -49,12 +49,14 @@ public class VaultBasedApplicationSettings {
         }
 
         var path = CatalystConfiguration.CATALYST_SETTINGS_PATH;
+
         try {
             var settings = vault.get(path, CatalystConfiguration.Settings.class);
             if (settings == null || !settings.enabled() || settings.adminEndpoint().isBlank() ||
-                    settings.feeEndpoint() == null || settings.feeEndpoint().isBlank()) {
-                throw new IllegalStateException(
-                    "Catalyst adminEndpoint and feeEndpoint are required");
+                    settings.feeEndpoint() == null || settings.feeEndpoint().isBlank() ||
+                    settings.schemeLevelSplitParticipantRoleNameList().isEmpty()) {
+                throw new IllegalStateException("Catalyst adminEndpoint, feeEndpoint, and " +
+                                                    "schemeLevelSplitParticipantRoleNameList are required");
             }
             return settings;
         } catch (RuntimeException exception) {

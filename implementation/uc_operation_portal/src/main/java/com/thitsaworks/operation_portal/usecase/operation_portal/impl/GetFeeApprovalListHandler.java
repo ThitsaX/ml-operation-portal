@@ -36,11 +36,13 @@ import com.thitsaworks.operation_portal.core.iam.exception.IAMException;
 import com.thitsaworks.operation_portal.core.iam.query.IAMQuery;
 import com.thitsaworks.operation_portal.usecase.OperationPortalUseCase;
 import com.thitsaworks.operation_portal.usecase.operation_portal.GetFeeApprovalList;
+import com.thitsaworks.operation_portal.usecase.operation_portal.approval.fee.ProcessFeePolicyAssignmentApproval;
 import com.thitsaworks.operation_portal.usecase.operation_portal.approval.fee.ProcessFeePolicyCreationApproval;
 import com.thitsaworks.operation_portal.usecase.operation_portal.approval.fee.ProcessFeePolicyScheduleRemovalApproval;
 import com.thitsaworks.operation_portal.usecase.operation_portal.approval.fee.ProcessScenarioActivationApproval;
 import com.thitsaworks.operation_portal.usecase.operation_portal.approval.fee.ProcessScenarioCreationApproval;
 import com.thitsaworks.operation_portal.usecase.operation_portal.approval.fee.ProcessScenarioDeactivationApproval;
+import com.thitsaworks.operation_portal.usecase.operation_portal.approval.fee.RequestFeePolicyAssignmentApproval;
 import com.thitsaworks.operation_portal.usecase.operation_portal.approval.fee.RequestFeePolicyCreationApproval;
 import com.thitsaworks.operation_portal.usecase.operation_portal.approval.fee.RequestFeePolicyScheduleRemovalApproval;
 import com.thitsaworks.operation_portal.usecase.operation_portal.approval.fee.RequestScenarioActivationApproval;
@@ -70,6 +72,7 @@ public class GetFeeApprovalListHandler
         new ActionCode(RequestScenarioCreationApproval.class.getSimpleName()),
         new ActionCode(RequestScenarioActivationApproval.class.getSimpleName()),
         new ActionCode(RequestScenarioDeactivationApproval.class.getSimpleName()),
+        new ActionCode(RequestFeePolicyAssignmentApproval.class.getSimpleName()),
         new ActionCode(RequestFeePolicyCreationApproval.class.getSimpleName()),
         new ActionCode(RequestFeePolicyScheduleRemovalApproval.class.getSimpleName()));
 
@@ -77,6 +80,7 @@ public class GetFeeApprovalListHandler
         new ActionCode(ProcessScenarioCreationApproval.class.getSimpleName()),
         new ActionCode(ProcessScenarioActivationApproval.class.getSimpleName()),
         new ActionCode(ProcessScenarioDeactivationApproval.class.getSimpleName()),
+        new ActionCode(ProcessFeePolicyAssignmentApproval.class.getSimpleName()),
         new ActionCode(ProcessFeePolicyCreationApproval.class.getSimpleName()),
         new ActionCode(ProcessFeePolicyScheduleRemovalApproval.class.getSimpleName()));
 
@@ -155,9 +159,12 @@ public class GetFeeApprovalListHandler
         var currency = Objects.toString(
             fieldValue(request, FieldKey.CURRENCY_FIELD_KEY),
             policyCurrency.isBlank() ? "unknown" : policyCurrency);
-        var policyTarget = policy
-                               .path("name")
-                               .asText(fieldValue(request, FieldKey.POLICY_SCHEDULE_ID_FIELD_KEY));
+        var policyTarget = policy.path("name").asText();
+        if (policyTarget.isBlank()) {
+            policyTarget = Objects.toString(
+                fieldValue(request, FieldKey.FEE_POLICY_NAME_FIELD_KEY),
+                fieldValue(request, FieldKey.POLICY_SCHEDULE_ID_FIELD_KEY));
+        }
 
         return new Output.FeeApproval(
             request.getApprovalRequestId(), request.getFundInOutAction(), scenarioName, currency,

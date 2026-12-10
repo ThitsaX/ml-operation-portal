@@ -23,6 +23,8 @@ import com.thitsaworks.operation_portal.core.catalyst.exception.CatalystErrors;
 import com.thitsaworks.operation_portal.core.catalyst.exception.CatalystException;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -47,7 +49,8 @@ class VaultBasedApplicationSettingsTest {
     void loadsFeeEndpointsAndTimingFlagFromVaultWhenEnabled() {
 
         var settings = new CatalystConfiguration.Settings(
-            "http://catalyst-admin:8080/", "http://catalyst-fee:8081/", true);
+            "http://catalyst-admin:8080/", "http://catalyst-fee:8081/", true,
+            List.of("payerFeeCatalyst", "payeeFeeCatalyst", "schemeFeeCatalyst"));
         var vault = new Vault("http://localhost:8200", "test-token", "operation_portal") {
             @Override
             public <T> T get(String path, Class<T> template) {

@@ -11,6 +11,7 @@ package com.thitsaworks.operation_portal.core.catalyst.api;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.thitsaworks.operation_portal.core.catalyst.api.fee.AddPolicySchedule;
 import com.thitsaworks.operation_portal.core.catalyst.api.fee.CalculateFee;
 import com.thitsaworks.operation_portal.core.catalyst.api.fee.CreateScenario;
 import com.thitsaworks.operation_portal.core.catalyst.api.fee.GetCurrentFeePolicy;
@@ -30,6 +31,18 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class CatalystResponseContractTest {
 
     private final ObjectMapper objectMapper = new ObjectMapper();
+
+    @Test
+    void serializesPolicyScheduleStartAtAsIntegerEpochSeconds() throws Exception {
+
+        var request = new AddPolicySchedule.Request(
+            917167803440877568L, 1797379200L, 918836607883464704L);
+
+        var json = this.objectMapper.readTree(this.objectMapper.writeValueAsString(request));
+
+        assertTrue(json.get("startAt").isIntegralNumber());
+        assertEquals(1797379200L, json.get("startAt").longValue());
+    }
 
     @Test
     void deserializesCreatedScenarioAndIgnoresUnknownFields() throws Exception {

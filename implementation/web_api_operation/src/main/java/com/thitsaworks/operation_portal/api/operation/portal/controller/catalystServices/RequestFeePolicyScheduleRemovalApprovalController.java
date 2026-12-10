@@ -69,7 +69,7 @@ public class RequestFeePolicyScheduleRemovalApprovalController {
         var output = this.requestFeePolicyScheduleRemovalApproval.execute(
             new RequestFeePolicyScheduleRemovalApproval.Input(
                 request.scenarioId(), request.scenarioName(), request.currency(),
-                request.policyScheduleId(), userContext.userId()));
+                request.policyScheduleId(), request.feePolicyName(), userContext.userId()));
         var response = new Response(output.approvalRequestId().getEntityId().toString());
 
         LOG.info(
@@ -83,7 +83,8 @@ public class RequestFeePolicyScheduleRemovalApprovalController {
     public record Request(@NotNull @JsonProperty("scenarioId") Long scenarioId,
                           @NotBlank @JsonProperty("scenarioName") String scenarioName,
                           @NotBlank @JsonProperty("currency") String currency,
-                          @NotNull @JsonProperty("policyScheduleId") Long policyScheduleId)
+                          @NotNull @JsonProperty("policyScheduleId") Long policyScheduleId,
+                          @NotBlank @JsonProperty("feePolicyName") String feePolicyName)
         implements Serializable { }
 
     @JsonIgnoreProperties(ignoreUnknown = true)

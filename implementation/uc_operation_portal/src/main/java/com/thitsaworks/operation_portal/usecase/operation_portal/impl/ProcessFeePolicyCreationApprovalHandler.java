@@ -65,7 +65,7 @@ public class ProcessFeePolicyCreationApprovalHandler
     protected Output onExecute(Input input) throws DomainException, JsonProcessingException {
 
         var approvalRequest = this.feeApprovalProcessSupport.getApprovalRequest(
-            input.approvalRequestId(), input.responseUserId(), FeeActionType.ASSIGN_FEE_POLICY);
+            input.approvalRequestId(), input.responseUserId(), FeeActionType.CREATE_FEE_POLICY);
 
         if (!this.feeApprovalProcessSupport.isRejected(input.action())) {
             this.createAndScheduleFeePolicy(approvalRequest);
@@ -111,7 +111,8 @@ public class ProcessFeePolicyCreationApprovalHandler
                 formulas));
 
         this.catalystClient.addPolicySchedule(
-            new AddPolicySchedule.Request(scenarioId, effectiveAt, feePolicy.feePolicyId()));
+            new AddPolicySchedule.Request(
+                scenarioId, effectiveAt.getEpochSecond(), feePolicy.feePolicyId()));
     }
 
     static void validateEffectiveAt(Instant effectiveAt, Instant approvalTime,

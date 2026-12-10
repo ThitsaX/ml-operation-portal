@@ -6,6 +6,8 @@ public enum FieldKey {
     DESCRIPTION_FIELD_KEY("description"),
     SCENARIO_ID_FIELD_KEY("scenarioId"),
     SCENARIO_NAME_FIELD_KEY("scenarioName"),
+    FEE_POLICY_ID_FIELD_KEY("feePolicyId"),
+    FEE_POLICY_NAME_FIELD_KEY("feePolicyName"),
     POLICY_SCHEDULE_ID_FIELD_KEY("policyScheduleId"),
     POLICY_INFO_FIELD_KEY("policyInfo"),
     EFFECTIVE_AT_FIELD_KEY("effectiveAt");

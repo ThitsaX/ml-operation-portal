@@ -55,7 +55,7 @@ public class RequestFeePolicyCreationApprovalHandler
 
         var output = this.createApprovalRequestByCategoryCommand.execute(
             new CreateApprovalRequestByCategoryCommand.Input(
-                FeeActionType.ASSIGN_FEE_POLICY.name(),
+                FeeActionType.CREATE_FEE_POLICY.name(),
                 input.requestedBy(), REQUEST_CATEGORY));
 
         this.createTextFieldDetail(

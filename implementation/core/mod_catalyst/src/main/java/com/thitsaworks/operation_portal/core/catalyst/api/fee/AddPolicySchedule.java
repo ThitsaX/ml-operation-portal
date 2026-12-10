@@ -17,13 +17,11 @@ package com.thitsaworks.operation_portal.core.catalyst.api.fee;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
-import java.time.Instant;
-
 public final class AddPolicySchedule {
 
     private AddPolicySchedule() { }
 
-    public record Request(Long scenarioId, Instant startAt, Long feePolicyId) { }
+    public record Request(Long scenarioId, Long startAt, Long feePolicyId) { }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record Response(Long policyScheduleId) { }

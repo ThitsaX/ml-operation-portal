@@ -805,7 +805,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"scenarioId\": 123,\n  \"policyScheduleId\": 456,\n  \"scenarioName\": \"Domestic Transfers\",\n  \"currency\": \"MMK\"\n}",
+              "raw": "{\n  \"scenarioId\": 123,\n  \"policyScheduleId\": 456,\n  \"feePolicyName\": \"Domestic Transfer Fee\",\n  \"scenarioName\": \"Domestic Transfers\",\n  \"currency\": \"MMK\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -823,7 +823,7 @@
                 "requestFeePolicyScheduleRemovalApproval"
               ]
             },
-            "description": "Replace scenarioId and policyScheduleId with numeric IDs."
+            "description": "Replace scenarioId and policyScheduleId with numeric IDs and provide the fee policy name."
           },
           "response": [
             {
@@ -838,7 +838,7 @@
                 ],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"scenarioId\": 123,\n  \"policyScheduleId\": 456,\n  \"scenarioName\": \"Domestic Transfers\",\n  \"currency\": \"MMK\"\n}",
+                  "raw": "{\n  \"scenarioId\": 123,\n  \"policyScheduleId\": 456,\n  \"feePolicyName\": \"Domestic Transfer Fee\",\n  \"scenarioName\": \"Domestic Transfers\",\n  \"currency\": \"MMK\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -856,7 +856,7 @@
                     "requestFeePolicyScheduleRemovalApproval"
                   ]
                 },
-                "description": "Replace scenarioId and policyScheduleId with numeric IDs."
+                "description": "Replace scenarioId and policyScheduleId with numeric IDs and provide the fee policy name."
               },
               "status": "OK",
               "code": 200,

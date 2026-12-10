@@ -127,11 +127,13 @@
                 "GetFeePolicyList",
                 "GetFeePolicyScheduleList",
                 "GetFeeScenarioList",
+                "ProcessFeePolicyAssignmentApproval",
                 "ProcessFeePolicyCreationApproval",
                 "ProcessFeePolicyScheduleRemovalApproval",
                 "ProcessScenarioActivationApproval",
                 "ProcessScenarioCreationApproval",
                 "ProcessScenarioDeactivationApproval",
+                "RequestFeePolicyAssignmentApproval",
                 "RequestFeePolicyCreationApproval",
                 "RequestFeePolicyScheduleRemovalApproval",
                 "RequestScenarioActivationApproval",
@@ -141,7 +143,8 @@
                 "GetFeePolicy",
                 "CalculateFeeWithPolicy",
                 "GetRoundingTypeList",
-                "GetCurrencyList"
+                "GetCurrencyList",
+                "GetSchemeLevelSplitParticipantRoleNameList"
             ]
         },
         {
@@ -261,16 +264,19 @@
                 "CalculateFeeWithPolicy",
                 "GetRoundingTypeList",
                 "GetCurrencyList",
+                "ProcessFeePolicyAssignmentApproval",
                 "ProcessFeePolicyCreationApproval",
                 "ProcessFeePolicyScheduleRemovalApproval",
                 "ProcessScenarioActivationApproval",
                 "ProcessScenarioCreationApproval",
                 "ProcessScenarioDeactivationApproval",
+                "RequestFeePolicyAssignmentApproval",
                 "RequestFeePolicyCreationApproval",
                 "RequestFeePolicyScheduleRemovalApproval",
                 "RequestScenarioActivationApproval",
                 "RequestScenarioCreationApproval",
-                "RequestScenarioDeactivationApproval"
+                "RequestScenarioDeactivationApproval",
+                "GetSchemeLevelSplitParticipantRoleNameList"
             ]
         },
         {
@@ -348,11 +354,13 @@
                 "CalculateFeeWithPolicy",
                 "GetRoundingTypeList",
                 "GetCurrencyList",
+                "RequestFeePolicyAssignmentApproval",
                 "RequestFeePolicyCreationApproval",
                 "RequestFeePolicyScheduleRemovalApproval",
                 "RequestScenarioActivationApproval",
                 "RequestScenarioCreationApproval",
-                "RequestScenarioDeactivationApproval"
+                "RequestScenarioDeactivationApproval",
+                "GetSchemeLevelSplitParticipantRoleNameList"
             ]
         },
         {
@@ -421,7 +429,8 @@
                 "GetFeePolicy",
                 "CalculateFeeWithPolicy",
                 "GetRoundingTypeList",
-                "GetCurrencyList"
+                "GetCurrencyList",
+                "GetSchemeLevelSplitParticipantRoleNameList"
             ]
         },
         {

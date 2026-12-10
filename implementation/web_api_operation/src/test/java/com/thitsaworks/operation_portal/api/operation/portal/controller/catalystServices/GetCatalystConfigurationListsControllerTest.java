@@ -18,6 +18,7 @@ package com.thitsaworks.operation_portal.api.operation.portal.controller.catalys
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.thitsaworks.operation_portal.usecase.operation_portal.GetCurrencyList;
 import com.thitsaworks.operation_portal.usecase.operation_portal.GetRoundingTypeList;
+import com.thitsaworks.operation_portal.usecase.operation_portal.GetSchemeLevelSplitParticipantRoleNameList;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
@@ -56,5 +57,22 @@ class GetCatalystConfigurationListsControllerTest {
            .andExpect(status().isOk())
            .andExpect(jsonPath("$[0]").value("HALF_UP"))
            .andExpect(jsonPath("$[1]").value("DOWN"));
+    }
+
+    @Test
+    void returnsSchemeLevelSplitParticipantRoleNamesFromConfiguration() throws Exception {
+
+        var controller = new GetSchemeLevelSplitParticipantRoleNameListController(
+            input -> new GetSchemeLevelSplitParticipantRoleNameList.Output(
+                List.of("payerFeeCatalyst", "payeeFeeCatalyst", "schemeFeeCatalyst")),
+            this.objectMapper);
+        var mvc = MockMvcBuilders.standaloneSetup(controller).build();
+
+        mvc.perform(get(
+                "/secured/catalyst/getSchemeLevelSplitParticipantRoleNameList"))
+           .andExpect(status().isOk())
+           .andExpect(jsonPath("$[0]").value("payerFeeCatalyst"))
+           .andExpect(jsonPath("$[1]").value("payeeFeeCatalyst"))
+           .andExpect(jsonPath("$[2]").value("schemeFeeCatalyst"));
     }
 }

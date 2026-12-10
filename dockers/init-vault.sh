@@ -117,7 +117,12 @@ CATALYST_SETTINGS_PATH="operation_portal/catalyst/settings"
 CATALYST_SETTINGS_DATA='{
   "adminEndpoint": "http://catalyst-admin:8080/",
   "feeEndpoint": "http://catalyst-fee:8081/",
-  "allowNonFutureEffectiveAt": false
+  "allowNonFutureEffectiveAt": false,
+  "schemeLevelSplitParticipantRoleNameList": [
+    "payerFeeCatalyst",
+    "payeeFeeCatalyst",
+    "schemeFeeCatalyst"
+  ]
 }'
 
 # MX XAdES XML Signing Settings

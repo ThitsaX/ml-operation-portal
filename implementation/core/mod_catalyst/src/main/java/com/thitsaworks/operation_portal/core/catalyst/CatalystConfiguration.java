@@ -13,24 +13,47 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+
 package com.thitsaworks.operation_portal.core.catalyst;
 
 import org.springframework.context.annotation.ComponentScan;
+
+import java.util.List;
 
 @ComponentScan("com.thitsaworks.operation_portal.core.catalyst")
 public class CatalystConfiguration {
 
     public static final String CATALYST_SETTINGS_PATH = "catalyst/settings";
 
-    public record Settings(String adminEndpoint, String feeEndpoint,
-                           boolean allowNonFutureEffectiveAt) {
+    public record Settings(String adminEndpoint,
+                           String feeEndpoint,
+                           boolean allowNonFutureEffectiveAt,
+                           List<String> schemeLevelSplitParticipantRoleNameList) {
+
+        public Settings {
+
+            schemeLevelSplitParticipantRoleNameList =
+                schemeLevelSplitParticipantRoleNameList == null ? List.of() :
+                    List.copyOf(schemeLevelSplitParticipantRoleNameList);
+        }
+
+        public Settings(String adminEndpoint,
+                        String feeEndpoint,
+                        boolean allowNonFutureEffectiveAt) {
+
+            this(adminEndpoint, feeEndpoint, allowNonFutureEffectiveAt, List.of());
+        }
 
         public static Settings disabled() {
-            return new Settings(null, null, false);
+
+            return new Settings(null, null, false, List.of());
         }
 
         public boolean enabled() {
+
             return this.adminEndpoint != null;
         }
+
     }
+
 }
