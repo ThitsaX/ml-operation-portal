@@ -35,6 +35,7 @@ import com.thitsaworks.operation_portal.core.catalyst.api.fee.GetCurrentFeePolic
 import com.thitsaworks.operation_portal.core.catalyst.api.fee.GetFeePolicyList;
 import com.thitsaworks.operation_portal.core.catalyst.api.fee.GetPolicyScheduleList;
 import com.thitsaworks.operation_portal.core.catalyst.api.fee.GetScenarioList;
+import com.thitsaworks.operation_portal.core.catalyst.api.fee.GetScenario;
 import com.thitsaworks.operation_portal.core.catalyst.api.fee.RemovePolicySchedule;
 import com.thitsaworks.operation_portal.core.catalyst.api.fee.TemplatizeFeePolicy;
 import com.thitsaworks.operation_portal.core.catalyst.api.ratepair.GetRatepairs;
@@ -273,6 +274,12 @@ public class CatalystClient {
         RemoveRatePolicySchedule.Request request) throws CatalystException {
 
         return this.invoke(this.adminService, request, CatalystAdminService::removeRatePolicySchedule);
+    }
+
+    public GetScenario.Response getScenario(GetScenario.Request request) throws CatalystException {
+
+        return this.invoke(this.adminService, request,
+                           (service, value) -> service.getScenario(value.scenarioId()));
     }
 
     private <SERVICE> SERVICE buildService(Class<SERVICE> serviceType,
