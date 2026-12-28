@@ -20,6 +20,10 @@ import com.thitsaworks.operation_portal.core.catalyst.api.fee.GetFeePolicyList;
 import com.thitsaworks.operation_portal.core.catalyst.api.fee.GetPolicyScheduleList;
 import com.thitsaworks.operation_portal.core.catalyst.api.fee.GetScenarioList;
 import com.thitsaworks.operation_portal.core.catalyst.api.fee.RemovePolicySchedule;
+import com.thitsaworks.operation_portal.core.catalyst.api.ratepair.GetRatepairSummaries;
+import com.thitsaworks.operation_portal.core.catalyst.api.ratepolicy.GetCurrentRatePolicy;
+import com.thitsaworks.operation_portal.core.catalyst.api.ratepolicy.GetRatePolicies;
+import com.thitsaworks.operation_portal.core.catalyst.api.ratepolicy.GetRatePolicySchedules;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
@@ -204,6 +208,92 @@ class CatalystResponseContractTest {
             json, new TypeReference<>() { });
 
         assertEquals("GNF", response.getFirst().transactionCurrency());
+    }
+
+    @Test
+    void deserializesRatepairSummariesWithNullablePolicyFields() throws Exception {
+
+        String json = """
+            {"ratePairs":[
+              {"ratePair":"GNFUSD","sourceCurrency":"GNF","targetCurrency":"USD",
+               "active":"true","currentPolicyId":null,"currentPolicyName":null,
+               "currentRate":null,"currentEffectiveAt":null,"nextPolicyId":null,
+               "nextPolicyName":null,"nextRate":null,"nextEffectiveAt":null},
+              {"ratePair":"LRDUSD","sourceCurrency":"LRD","targetCurrency":"USD",
+               "active":"true","currentPolicyId":"923157290901573632",
+               "currentPolicyName":"LRDUSD_DOWN","currentRate":1200.32,
+               "currentEffectiveAt":"1797911940","nextPolicyId":null,
+               "nextPolicyName":null,"nextRate":null,"nextEffectiveAt":null}
+            ]}
+            """;
+
+        GetRatepairSummaries.Response response =
+            this.objectMapper.readValue(json, GetRatepairSummaries.Response.class);
+
+        assertEquals(2, response.ratePairs().size());
+        assertEquals(
+            new BigDecimal("1200.32"), response.ratePairs().get(1).currentRate());
+        assertEquals("923157290901573632", response.ratePairs().get(1).currentPolicyId());
+        assertEquals(null, response.ratePairs().getFirst().currentRate());
+    }
+
+    @Test
+    void deserializesRatePoliciesWithSchedules() throws Exception {
+
+        String json = """
+            {"ratePolicies":[{"policyId":"923157290901573632",
+              "policyName":"LRDUSD_DOWN","ratePair":"LRDUSD","rounding":"DOWN",
+              "schedules":[{"scheduleId":"923160517755801600","status":"CURRENT",
+                "rate":1200.32,"effectiveAt":"1797911940","futureField":"ignored"}]}],
+              "futureResponseField":"ignored"}
+            """;
+
+        GetRatePolicies.Response response =
+            this.objectMapper.readValue(json, GetRatePolicies.Response.class);
+
+        assertEquals("923157290901573632", response.ratePolicies().getFirst().policyId());
+        assertEquals("LRDUSD", response.ratePolicies().getFirst().ratePair());
+        assertEquals(
+            new BigDecimal("1200.32"),
+            response.ratePolicies().getFirst().schedules().getFirst().rate());
+    }
+
+    @Test
+    void deserializesCurrentRatePolicyWithNullableNextPolicy() throws Exception {
+
+        String json = """
+            {"id":"923157290901573632","ratePair":"LRDUSD","active":"true",
+             "currentPolicyId":"923157290901573632","currentPolicyName":"LRDUSD_DOWN",
+             "currentRate":1200.32,"rounding":"DOWN","effectiveAt":"1797911940",
+             "nextPolicyId":null,"nextPolicyName":null,"nextRate":null,
+             "nextEffectiveAt":null,"futureResponseField":"ignored"}
+            """;
+
+        GetCurrentRatePolicy.Response response =
+            this.objectMapper.readValue(json, GetCurrentRatePolicy.Response.class);
+
+        assertEquals("923157290901573632", response.currentPolicyId());
+        assertEquals(new BigDecimal("1200.32"), response.currentRate());
+        assertEquals(null, response.nextPolicyId());
+    }
+
+    @Test
+    void deserializesRatePolicySchedulesAndIgnoresPaginationFields() throws Exception {
+
+        String json = """
+            {"ratePolicySchedules":[{"id":"923160517755801600","ratePair":"LRDUSD",
+              "ratePolicyId":"923157290901573632","policyName":"LRDUSD_DOWN",
+              "rounding":"DOWN","rate":1200.32,"effectiveAt":"1797911940",
+              "status":"CURRENT","futureField":"ignored"}],"total":"1","totalPages":"1"}
+            """;
+
+        GetRatePolicySchedules.Response response =
+            this.objectMapper.readValue(json, GetRatePolicySchedules.Response.class);
+
+        assertEquals("923160517755801600", response.ratePolicySchedules().getFirst().id());
+        assertEquals(
+            new BigDecimal("1200.32"), response.ratePolicySchedules().getFirst().rate());
+        assertEquals("CURRENT", response.ratePolicySchedules().getFirst().status());
     }
 
     @Test

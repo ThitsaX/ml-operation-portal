@@ -43,12 +43,22 @@ public class FeeApprovalProcessSupport {
                                                   FeeActionType expectedAction)
         throws DomainException, JsonProcessingException {
 
-        LOG.info("Get pending fee approval request by ID: {}", approvalRequestId);
+        return this.getApprovalRequest(
+            approvalRequestId, responseUserId, ApprovalTabCode.FEE, expectedAction.name());
+    }
+
+    public ApprovalRequestData getApprovalRequest(ApprovalRequestId approvalRequestId,
+                                                  UserId responseUserId,
+                                                  ApprovalTabCode tabCode,
+                                                  String expectedAction)
+        throws DomainException, JsonProcessingException {
+
+        LOG.info("Get pending approval request by ID: {}", approvalRequestId);
 
         var approvalRequestData = this.approvalRequestQuery.getPendingApprovalRequestByID(
-            approvalRequestId, ApprovalTabCode.FEE.name());
+            approvalRequestId, tabCode.name());
 
-        LOG.info("Pending fee approval request: {}",
+        LOG.info("Pending approval request: {}",
                  this.objectMapper.writeValueAsString(approvalRequestData));
 
         if (approvalRequestData.getRequestedBy().getId().equals(responseUserId.getId())) {
@@ -56,9 +66,9 @@ public class FeeApprovalProcessSupport {
         }
 
         var requestedAction = approvalRequestData.getFundInOutAction();
-        if (!expectedAction.name().equals(requestedAction)) {
+        if (!expectedAction.equals(requestedAction)) {
             throw new ApprovalException(ApprovalErrors.FEE_APPROVAL_ACTION_MISMATCH.format(
-                expectedAction.name(), requestedAction));
+                expectedAction, requestedAction));
         }
 
         return approvalRequestData;

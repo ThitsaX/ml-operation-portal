@@ -37,6 +37,16 @@ import com.thitsaworks.operation_portal.core.catalyst.api.fee.GetPolicyScheduleL
 import com.thitsaworks.operation_portal.core.catalyst.api.fee.GetScenarioList;
 import com.thitsaworks.operation_portal.core.catalyst.api.fee.RemovePolicySchedule;
 import com.thitsaworks.operation_portal.core.catalyst.api.fee.TemplatizeFeePolicy;
+import com.thitsaworks.operation_portal.core.catalyst.api.ratepair.GetRatepairs;
+import com.thitsaworks.operation_portal.core.catalyst.api.ratepair.GetRatepairSummaries;
+import com.thitsaworks.operation_portal.core.catalyst.api.ratepolicy.GetCurrentRatePolicy;
+import com.thitsaworks.operation_portal.core.catalyst.api.ratepolicy.CreateRatePolicy;
+import com.thitsaworks.operation_portal.core.catalyst.api.ratepolicy.AddRatePolicySchedule;
+import com.thitsaworks.operation_portal.core.catalyst.api.ratepolicy.EnableRatePolicy;
+import com.thitsaworks.operation_portal.core.catalyst.api.ratepolicy.DisableRatePolicy;
+import com.thitsaworks.operation_portal.core.catalyst.api.ratepolicy.RemoveRatePolicySchedule;
+import com.thitsaworks.operation_portal.core.catalyst.api.ratepolicy.GetRatePolicies;
+import com.thitsaworks.operation_portal.core.catalyst.api.ratepolicy.GetRatePolicySchedules;
 import com.thitsaworks.operation_portal.core.catalyst.api.rounding.GetRoundingTypes;
 import com.thitsaworks.operation_portal.core.catalyst.error.CatalystErrorDecoder;
 import com.thitsaworks.operation_portal.core.catalyst.error.CatalystErrorResponse;
@@ -197,6 +207,72 @@ public class CatalystClient {
     public GetCurrentFeePolicy.Response getFeePolicy(Long feePolicyId) throws CatalystException {
 
         return this.invoke(this.adminService, feePolicyId, CatalystAdminService::getFeePolicy);
+    }
+
+    public List<String> getRatepairs(GetRatepairs.Request request) throws CatalystException {
+
+        return this.invoke(this.adminService, request, (service, value) -> service.getRatepairs());
+    }
+
+    public GetRatepairSummaries.Response getRatepairSummaries(
+        GetRatepairSummaries.Request request) throws CatalystException {
+
+        return this.invoke(
+            this.adminService, request, (service, value) -> service.getRatepairSummaries());
+    }
+
+    public GetRatePolicies.Response getRatePolicies(GetRatePolicies.Request request)
+        throws CatalystException {
+
+        return this.invoke(
+            this.adminService, request,
+            (service, value) -> service.getRatePolicies(value.ratePair()));
+    }
+
+    public GetCurrentRatePolicy.Response getCurrentRatePolicy(GetCurrentRatePolicy.Request request)
+        throws CatalystException {
+
+        return this.invoke(
+            this.adminService, request,
+            (service, value) -> service.getCurrentRatePolicy(value.ratePair()));
+    }
+
+    public GetRatePolicySchedules.Response getRatePolicySchedules(
+        GetRatePolicySchedules.Request request) throws CatalystException {
+
+        return this.invoke(
+            this.adminService, request,
+            (service, value) -> service.getRatePolicySchedules(value.ratePair()));
+    }
+
+    public CreateRatePolicy.Response createRatePolicy(CreateRatePolicy.Request request)
+        throws CatalystException {
+
+        return this.invoke(this.adminService, request, CatalystAdminService::createRatePolicy);
+    }
+
+    public EnableRatePolicy.Response enableRatePolicy(EnableRatePolicy.Request request)
+        throws CatalystException {
+
+        return this.invoke(this.adminService, request, CatalystAdminService::enableRatePolicy);
+    }
+
+    public DisableRatePolicy.Response disableRatePolicy(DisableRatePolicy.Request request)
+        throws CatalystException {
+
+        return this.invoke(this.adminService, request, CatalystAdminService::disableRatePolicy);
+    }
+
+    public AddRatePolicySchedule.Response addRatePolicySchedule(AddRatePolicySchedule.Request request)
+        throws CatalystException {
+
+        return this.invoke(this.adminService, request, CatalystAdminService::addRatePolicySchedule);
+    }
+
+    public RemoveRatePolicySchedule.Response removeRatePolicySchedule(
+        RemoveRatePolicySchedule.Request request) throws CatalystException {
+
+        return this.invoke(this.adminService, request, CatalystAdminService::removeRatePolicySchedule);
     }
 
     private <SERVICE> SERVICE buildService(Class<SERVICE> serviceType,

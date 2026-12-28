@@ -4,5 +4,6 @@ public enum ApprovalTabCode {
 
     AMOUNT,
     NDC_ALERT,
-    FEE
+    FEE,
+    RATE
 }
