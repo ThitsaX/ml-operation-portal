@@ -35,6 +35,7 @@ import com.thitsaworks.operation_portal.core.catalyst.api.fee.GetCurrentFeePolic
 import com.thitsaworks.operation_portal.core.catalyst.api.fee.GetFeePolicyList;
 import com.thitsaworks.operation_portal.core.catalyst.api.fee.GetPolicyScheduleList;
 import com.thitsaworks.operation_portal.core.catalyst.api.fee.GetScenarioList;
+import com.thitsaworks.operation_portal.core.catalyst.api.fee.GetScenario;
 import com.thitsaworks.operation_portal.core.catalyst.api.fee.RemovePolicySchedule;
 import com.thitsaworks.operation_portal.core.catalyst.api.fee.TemplatizeFeePolicy;
 import com.thitsaworks.operation_portal.core.catalyst.api.rounding.GetRoundingTypes;
@@ -197,6 +198,12 @@ public class CatalystClient {
     public GetCurrentFeePolicy.Response getFeePolicy(Long feePolicyId) throws CatalystException {
 
         return this.invoke(this.adminService, feePolicyId, CatalystAdminService::getFeePolicy);
+    }
+
+    public GetScenario.Response getScenario(GetScenario.Request request) throws CatalystException {
+
+        return this.invoke(this.adminService, request,
+                           (service, value) -> service.getScenario(value.scenarioId()));
     }
 
     private <SERVICE> SERVICE buildService(Class<SERVICE> serviceType,

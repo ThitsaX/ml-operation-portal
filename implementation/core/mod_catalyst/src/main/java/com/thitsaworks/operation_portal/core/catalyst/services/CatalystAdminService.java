@@ -26,6 +26,7 @@ import com.thitsaworks.operation_portal.core.catalyst.api.fee.GetCurrentFeePolic
 import com.thitsaworks.operation_portal.core.catalyst.api.fee.GetFeePolicyList;
 import com.thitsaworks.operation_portal.core.catalyst.api.fee.GetPolicyScheduleList;
 import com.thitsaworks.operation_portal.core.catalyst.api.fee.GetScenarioList;
+import com.thitsaworks.operation_portal.core.catalyst.api.fee.GetScenario;
 import com.thitsaworks.operation_portal.core.catalyst.api.fee.RemovePolicySchedule;
 import com.thitsaworks.operation_portal.core.catalyst.api.fee.TemplatizeFeePolicy;
 import retrofit2.Call;
@@ -38,6 +39,9 @@ import retrofit2.http.Query;
 import java.util.List;
 
 public interface CatalystAdminService {
+
+    @GET("/scenarios/{id}")
+    Call<GetScenario.Response> getScenario(@Path("id") String scenarioId);
 
     @GET("/scenarios/currencies")
     Call<List<String>> getCurrencies();
