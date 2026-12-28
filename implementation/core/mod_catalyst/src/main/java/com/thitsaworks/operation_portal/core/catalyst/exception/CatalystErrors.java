@@ -36,4 +36,12 @@ public final class CatalystErrors {
 
     public static final ErrorMessage FEE_CONFIG_NOT_FOUND = new ErrorMessage("FEE_CONFIG_NOT_FOUND", "System cannot find the fee configuration with provided ID : [{0}].");
 
+    public static final ErrorMessage RATE_POLICY_SCHEDULE_NOT_FOUND =
+        new ErrorMessage("RATE_POLICY_SCHEDULE_NOT_FOUND",
+                         "No rate policy schedule matched the rate pair and schedule ID.");
+
+    public static final ErrorMessage RATE_POLICY_SCHEDULE_NOT_FUTURE =
+        new ErrorMessage("RATE_POLICY_SCHEDULE_NOT_FUTURE",
+                         "Only future rate policy schedules can be removed.");
+
 }

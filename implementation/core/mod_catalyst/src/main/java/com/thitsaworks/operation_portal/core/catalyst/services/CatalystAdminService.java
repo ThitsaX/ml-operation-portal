@@ -26,8 +26,18 @@ import com.thitsaworks.operation_portal.core.catalyst.api.fee.GetCurrentFeePolic
 import com.thitsaworks.operation_portal.core.catalyst.api.fee.GetFeePolicyList;
 import com.thitsaworks.operation_portal.core.catalyst.api.fee.GetPolicyScheduleList;
 import com.thitsaworks.operation_portal.core.catalyst.api.fee.GetScenarioList;
+import com.thitsaworks.operation_portal.core.catalyst.api.fee.GetScenario;
 import com.thitsaworks.operation_portal.core.catalyst.api.fee.RemovePolicySchedule;
 import com.thitsaworks.operation_portal.core.catalyst.api.fee.TemplatizeFeePolicy;
+import com.thitsaworks.operation_portal.core.catalyst.api.ratepair.GetRatepairSummaries;
+import com.thitsaworks.operation_portal.core.catalyst.api.ratepolicy.GetCurrentRatePolicy;
+import com.thitsaworks.operation_portal.core.catalyst.api.ratepolicy.CreateRatePolicy;
+import com.thitsaworks.operation_portal.core.catalyst.api.ratepolicy.AddRatePolicySchedule;
+import com.thitsaworks.operation_portal.core.catalyst.api.ratepolicy.EnableRatePolicy;
+import com.thitsaworks.operation_portal.core.catalyst.api.ratepolicy.DisableRatePolicy;
+import com.thitsaworks.operation_portal.core.catalyst.api.ratepolicy.RemoveRatePolicySchedule;
+import com.thitsaworks.operation_portal.core.catalyst.api.ratepolicy.GetRatePolicies;
+import com.thitsaworks.operation_portal.core.catalyst.api.ratepolicy.GetRatePolicySchedules;
 import retrofit2.Call;
 import retrofit2.http.Body;
 import retrofit2.http.GET;
@@ -38,6 +48,9 @@ import retrofit2.http.Query;
 import java.util.List;
 
 public interface CatalystAdminService {
+
+    @GET("/scenarios/{id}")
+    Call<GetScenario.Response> getScenario(@Path("id") String scenarioId);
 
     @GET("/scenarios/currencies")
     Call<List<String>> getCurrencies();
@@ -91,4 +104,37 @@ public interface CatalystAdminService {
 
     @POST("/scenarios/enable")
     Call<EnableScenario.Response> enableScenario(@Body EnableScenario.Request request);
+
+    @GET("/rate-policies/all-rate-pairs")
+    Call<List<String>> getRatepairs();
+
+    @GET("/rate-policies/rate-pairs")
+    Call<GetRatepairSummaries.Response> getRatepairSummaries();
+
+    @GET("/rate-policies/get-policies")
+    Call<GetRatePolicies.Response> getRatePolicies(@Query("ratePair") String ratePair);
+
+    @POST("/rate-policies/create")
+    Call<CreateRatePolicy.Response> createRatePolicy(@Body CreateRatePolicy.Request request);
+
+    @POST("/rate-policies/enable")
+    Call<EnableRatePolicy.Response> enableRatePolicy(@Body EnableRatePolicy.Request request);
+
+    @POST("/rate-policies/disable")
+    Call<DisableRatePolicy.Response> disableRatePolicy(@Body DisableRatePolicy.Request request);
+
+    @POST("/rate-policies/remove-schedule")
+    Call<RemoveRatePolicySchedule.Response> removeRatePolicySchedule(
+        @Body RemoveRatePolicySchedule.Request request);
+
+    @GET("/rate-policies/get-current-policy")
+    Call<GetCurrentRatePolicy.Response> getCurrentRatePolicy(@Query("ratePair") String ratePair);
+
+    @POST("/rate-policy-schedules/add")
+    Call<AddRatePolicySchedule.Response> addRatePolicySchedule(
+        @Body AddRatePolicySchedule.Request request);
+
+    @GET("/rate-policy-schedules")
+    Call<GetRatePolicySchedules.Response> getRatePolicySchedules(
+        @Query("ratePair") String ratePair);
 }
