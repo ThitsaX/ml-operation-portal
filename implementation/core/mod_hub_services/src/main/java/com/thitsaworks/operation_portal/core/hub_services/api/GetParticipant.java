@@ -24,9 +24,14 @@ public class GetParticipant {
     public record Request(String participantName) { }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
-    public record Response(
-
-        String name, String id, String created, int isActive, Links links, List<Account> accounts, int isProxy) {
+    public record Response(String name,
+                           String description,
+                           String id,
+                           String created,
+                           int isActive,
+                           Links links,
+                           List<Account> accounts,
+                           int isProxy) {
 
         public record Links(String self) { }
 
