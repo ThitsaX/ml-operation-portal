@@ -22,6 +22,7 @@ import com.thitsaworks.operation_portal.component.fspiop.model.Money;
 
 public class PutParticipantStatus {
 
+    @JsonIgnoreProperties(ignoreUnknown = true)
     public record Request(String participantName,
 
                           int participantCurrencyId,

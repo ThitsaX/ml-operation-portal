@@ -24,6 +24,7 @@ import java.util.List;
 
 public class PutUpdateSettlement {
 
+    @JsonIgnoreProperties(ignoreUnknown = true)
     public record Request(List<SettlementParticipant> participants) {}
 
     @JsonIgnoreProperties(ignoreUnknown = true)

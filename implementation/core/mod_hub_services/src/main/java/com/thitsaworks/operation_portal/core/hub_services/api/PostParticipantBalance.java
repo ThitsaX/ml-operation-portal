@@ -22,6 +22,7 @@ import com.thitsaworks.operation_portal.component.fspiop.model.Money;
 
 public class PostParticipantBalance {
 
+    @JsonIgnoreProperties(ignoreUnknown = true)
     public record Request(
             @JsonProperty("transferId")
             String transferId,

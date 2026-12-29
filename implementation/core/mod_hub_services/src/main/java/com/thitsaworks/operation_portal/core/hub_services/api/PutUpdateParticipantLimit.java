@@ -22,6 +22,7 @@ import java.math.BigDecimal;
 
 public class PutUpdateParticipantLimit {
 
+    @JsonIgnoreProperties(ignoreUnknown = true)
     public record Request(
             @JsonProperty("currency") String currency,
             @JsonProperty("limit") Limit limit

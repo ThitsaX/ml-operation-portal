@@ -25,6 +25,7 @@ import java.util.List;
 
 public class PostCreateSettlement {
 
+    @JsonIgnoreProperties(ignoreUnknown = true)
     public record Request(
             @JsonProperty("settlementModel") String settlementModel,
             @JsonProperty("reason") String reason,
