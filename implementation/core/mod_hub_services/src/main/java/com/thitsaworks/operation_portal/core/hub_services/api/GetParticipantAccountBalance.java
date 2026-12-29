@@ -23,6 +23,7 @@ import java.util.List;
 
 public class GetParticipantAccountBalance {
 
+    @JsonIgnoreProperties(ignoreUnknown = true)
     public record Request(String participantName) {}
 
     @JsonIgnoreProperties(ignoreUnknown = true)
