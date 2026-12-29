@@ -15,6 +15,7 @@
  */
 package com.thitsaworks.operation_portal.core.hub_services.api;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.thitsaworks.operation_portal.core.hub_services.support.SettlementParticipant;
 import com.thitsaworks.operation_portal.core.hub_services.support.SettlementWindow;
@@ -24,12 +25,14 @@ import java.util.List;
 
 public class PostCreateSettlement {
 
+    @JsonIgnoreProperties(ignoreUnknown = true)
     public record Request(
             @JsonProperty("settlementModel") String settlementModel,
             @JsonProperty("reason") String reason,
             @JsonProperty("settlementWindows") List<SettlementWindowId> settlementWindows
     ) {}
 
+    @JsonIgnoreProperties(ignoreUnknown = true)
     public record Response(
             @JsonProperty("id") Integer id,
             @JsonProperty("settlementModel") String settlementModel,

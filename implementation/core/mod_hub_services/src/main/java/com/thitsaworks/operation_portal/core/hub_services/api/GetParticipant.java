@@ -15,18 +15,29 @@
  */
 package com.thitsaworks.operation_portal.core.hub_services.api;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+
 import java.util.List;
 
 public class GetParticipant {
 
+    @JsonIgnoreProperties(ignoreUnknown = true)
     public record Request(String participantName) { }
 
-    public record Response(
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record Response(String name,
+                           String description,
+                           String id,
+                           String created,
+                           int isActive,
+                           Links links,
+                           List<Account> accounts,
+                           int isProxy) {
 
-        String name, String id, String created, int isActive, Links links, List<Account> accounts, int isProxy) {
-
+        @JsonIgnoreProperties(ignoreUnknown = true)
         public record Links(String self) { }
 
+        @JsonIgnoreProperties(ignoreUnknown = true)
         public record Account(int id,
                               String ledgerAccountType,
                               String currency,
