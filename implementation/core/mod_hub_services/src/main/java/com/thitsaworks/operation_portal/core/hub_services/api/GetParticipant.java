@@ -33,8 +33,10 @@ public class GetParticipant {
                            List<Account> accounts,
                            int isProxy) {
 
+        @JsonIgnoreProperties(ignoreUnknown = true)
         public record Links(String self) { }
 
+        @JsonIgnoreProperties(ignoreUnknown = true)
         public record Account(int id,
                               String ledgerAccountType,
                               String currency,

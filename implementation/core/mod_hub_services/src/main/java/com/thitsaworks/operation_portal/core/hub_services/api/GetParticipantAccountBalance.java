@@ -15,6 +15,7 @@
  */
 package com.thitsaworks.operation_portal.core.hub_services.api;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonCreator;
 
 import java.math.BigDecimal;
@@ -24,6 +25,7 @@ public class GetParticipantAccountBalance {
 
     public record Request(String participantName) {}
 
+    @JsonIgnoreProperties(ignoreUnknown = true)
     public record Response(List<AccountBalance> accountBalances) {
 
         @JsonCreator
@@ -34,6 +36,7 @@ public class GetParticipantAccountBalance {
 
     }
 
+    @JsonIgnoreProperties(ignoreUnknown = true)
     public record AccountBalance(
 
             Integer id,

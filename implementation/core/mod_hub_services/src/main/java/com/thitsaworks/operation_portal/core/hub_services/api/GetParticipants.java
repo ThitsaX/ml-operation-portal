@@ -15,6 +15,7 @@
  */
 package com.thitsaworks.operation_portal.core.hub_services.api;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.thitsaworks.operation_portal.core.hub_services.support.SettlementParticipant;
 
 import java.util.List;
@@ -23,6 +24,7 @@ public class GetParticipants {
 
     public record Request() {}
 
+    @JsonIgnoreProperties(ignoreUnknown = true)
     public record Response(List<SettlementParticipant> participants) {}
 
 }

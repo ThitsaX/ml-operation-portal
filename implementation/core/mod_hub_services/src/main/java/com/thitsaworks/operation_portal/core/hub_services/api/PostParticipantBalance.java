@@ -15,6 +15,7 @@
  */
 package com.thitsaworks.operation_portal.core.hub_services.api;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.thitsaworks.operation_portal.component.fspiop.model.ExtensionList;
 import com.thitsaworks.operation_portal.component.fspiop.model.Money;
@@ -41,6 +42,7 @@ public class PostParticipantBalance {
     ) {
     }
 
+    @JsonIgnoreProperties(ignoreUnknown = true)
     public record Response(
             @JsonProperty("accessKey") String accessKey,
 
