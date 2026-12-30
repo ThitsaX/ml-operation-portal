@@ -13,6 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+
 package com.thitsaworks.operation_portal.api.operation.portal.controller.coreServices;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
@@ -52,14 +53,15 @@ public class GetAuditDetailByIdController {
         GetAuditDetailById.Output output = this.getAuditDetailById.execute(
             new GetAuditDetailById.Input(new AuditId(Long.parseLong(auditId))));
 
-        var response = new Response(output.auditId()
-                                          .getEntityId()
-                                          .toString(),
-                                    output.inputInfo(),
-                                    output.outputInfo(),
-                                    output.exceptionInfo());
+        var response = new Response(
+            output.auditId().getEntityId().toString(),
+            AuditJson.stringifyIds(objectMapper, output.inputInfo()),
+            AuditJson.stringifyIds(objectMapper, output.outputInfo()),
+            AuditJson.stringifyIds(objectMapper, output.exceptionInfo()));
 
-        LOG.info("Get Audit Detail By Id Response : [{}]", this.objectMapper.writeValueAsString(response));
+        LOG.info(
+            "Get Audit Detail By Id Response : [{}]",
+            this.objectMapper.writeValueAsString(response));
 
         return new ResponseEntity<>(response, HttpStatus.OK);
 
@@ -69,6 +71,7 @@ public class GetAuditDetailByIdController {
     public record Response(@JsonProperty("auditId") String auditId,
                            @JsonProperty("inputInfo") String inputInfo,
                            @JsonProperty("outputInfo") String outputInfo,
-                           @JsonProperty("exceptionInfo") String exceptionInfo) implements Serializable { }
+                           @JsonProperty("exceptionInfo") String exceptionInfo)
+        implements Serializable { }
 
 }
