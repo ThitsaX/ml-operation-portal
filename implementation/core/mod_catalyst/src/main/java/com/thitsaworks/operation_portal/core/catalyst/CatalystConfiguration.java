@@ -28,25 +28,28 @@ public class CatalystConfiguration {
     public record Settings(String adminEndpoint,
                            String feeEndpoint,
                            boolean allowNonFutureEffectiveAt,
-                           List<String> schemeLevelSplitParticipantRoleNameList) {
+                           List<String> schemeLevelSplitParticipantRoleNameList,
+                           List<String> schemeLevelCurrencyList) {
 
         public Settings {
 
             schemeLevelSplitParticipantRoleNameList =
                 schemeLevelSplitParticipantRoleNameList == null ? List.of() :
                     List.copyOf(schemeLevelSplitParticipantRoleNameList);
+            schemeLevelCurrencyList =
+                schemeLevelCurrencyList == null ? List.of() : List.copyOf(schemeLevelCurrencyList);
         }
 
         public Settings(String adminEndpoint,
                         String feeEndpoint,
                         boolean allowNonFutureEffectiveAt) {
 
-            this(adminEndpoint, feeEndpoint, allowNonFutureEffectiveAt, List.of());
+            this(adminEndpoint, feeEndpoint, allowNonFutureEffectiveAt, List.of(), List.of());
         }
 
         public static Settings disabled() {
 
-            return new Settings(null, null, false, List.of());
+            return new Settings(null, null, false);
         }
 
         public boolean enabled() {

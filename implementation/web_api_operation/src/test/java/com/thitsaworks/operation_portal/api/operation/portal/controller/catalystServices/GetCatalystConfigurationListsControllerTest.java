@@ -18,6 +18,7 @@ package com.thitsaworks.operation_portal.api.operation.portal.controller.catalys
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.thitsaworks.operation_portal.usecase.operation_portal.GetCurrencyList;
 import com.thitsaworks.operation_portal.usecase.operation_portal.GetRoundingTypeList;
+import com.thitsaworks.operation_portal.usecase.operation_portal.GetSchemeLevelCurrencyList;
 import com.thitsaworks.operation_portal.usecase.operation_portal.GetSchemeLevelSplitParticipantRoleNameList;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -74,5 +75,17 @@ class GetCatalystConfigurationListsControllerTest {
            .andExpect(jsonPath("$[0]").value("payerFeeCatalyst"))
            .andExpect(jsonPath("$[1]").value("payeeFeeCatalyst"))
            .andExpect(jsonPath("$[2]").value("schemeFeeCatalyst"));
+    }
+
+    @Test
+    void returnsSchemeLevelCurrenciesInConfiguredOrder() throws Exception {
+
+        var controller = new GetSchemeLevelCurrencyListController(
+            input -> new GetSchemeLevelCurrencyList.Output(List.of("USD", "GNF")), this.objectMapper);
+        var mvc = MockMvcBuilders.standaloneSetup(controller).build();
+
+        mvc.perform(get("/secured/catalyst/getSchemeLevelCurrencyList"))
+           .andExpect(status().isOk())
+           .andExpect(content().json("[\"USD\",\"GNF\"]", true));
     }
 }

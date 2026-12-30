@@ -145,6 +145,7 @@
                 "CalculateFeeWithPolicy",
                 "GetRoundingTypeList",
                 "GetCurrencyList",
+                "GetSchemeLevelCurrencyList",
                 "GetSchemeLevelSplitParticipantRoleNameList"
             ]
         },
@@ -278,6 +279,7 @@
                 "RequestScenarioActivationApproval",
                 "RequestScenarioCreationApproval",
                 "RequestScenarioDeactivationApproval",
+                "GetSchemeLevelCurrencyList",
                 "GetSchemeLevelSplitParticipantRoleNameList"
             ]
         },
@@ -363,6 +365,7 @@
                 "RequestScenarioActivationApproval",
                 "RequestScenarioCreationApproval",
                 "RequestScenarioDeactivationApproval",
+                "GetSchemeLevelCurrencyList",
                 "GetSchemeLevelSplitParticipantRoleNameList"
             ]
         },
@@ -434,6 +437,7 @@
                 "CalculateFeeWithPolicy",
                 "GetRoundingTypeList",
                 "GetCurrencyList",
+                "GetSchemeLevelCurrencyList",
                 "GetSchemeLevelSplitParticipantRoleNameList"
             ]
         },

@@ -50,7 +50,7 @@ class VaultBasedApplicationSettingsTest {
 
         var settings = new CatalystConfiguration.Settings(
             "http://catalyst-admin:8080/", "http://catalyst-fee:8081/", true,
-            List.of("payerFeeCatalyst", "payeeFeeCatalyst", "schemeFeeCatalyst"));
+            List.of("payerFeeCatalyst", "payeeFeeCatalyst", "schemeFeeCatalyst"), List.of("GNF", "USD"));
         var vault = new Vault("http://localhost:8200", "test-token", "operation_portal") {
             @Override
             public <T> T get(String path, Class<T> template) {
@@ -60,5 +60,13 @@ class VaultBasedApplicationSettingsTest {
         };
 
         assertEquals(settings, this.applicationSettings.catalystSettings(vault, "true"));
+    }
+
+    @Test
+    void defaultsMissingSchemeCurrenciesToAnEmptyList() {
+        var settings = new CatalystConfiguration.Settings(
+            "http://catalyst-admin:8080/", "http://catalyst-fee:8081/", true, List.of("payerFeeCatalyst"), null);
+
+        assertEquals(List.of(), settings.schemeLevelCurrencyList());
     }
 }

@@ -118,6 +118,11 @@ CATALYST_SETTINGS_DATA='{
   "adminEndpoint": "http://catalyst-admin:8080/",
   "feeEndpoint": "http://catalyst-fee:8081/",
   "allowNonFutureEffectiveAt": false,
+  "schemeLevelCurrencyList": [
+    "GNF",
+    "USD",
+    "EUR"
+  ],
   "schemeLevelSplitParticipantRoleNameList": [
     "payerFeeCatalyst",
     "payeeFeeCatalyst",
