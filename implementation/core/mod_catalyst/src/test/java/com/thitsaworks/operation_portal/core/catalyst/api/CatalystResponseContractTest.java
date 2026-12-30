@@ -18,6 +18,7 @@ import com.thitsaworks.operation_portal.core.catalyst.api.fee.CreateScenario;
 import com.thitsaworks.operation_portal.core.catalyst.api.fee.GetCurrentFeePolicy;
 import com.thitsaworks.operation_portal.core.catalyst.api.fee.GetFeePolicyList;
 import com.thitsaworks.operation_portal.core.catalyst.api.fee.GetPolicyScheduleList;
+import com.thitsaworks.operation_portal.core.catalyst.api.fee.GetScenario;
 import com.thitsaworks.operation_portal.core.catalyst.api.fee.GetScenarioList;
 import com.thitsaworks.operation_portal.core.catalyst.api.fee.RemovePolicySchedule;
 import com.thitsaworks.operation_portal.core.catalyst.api.ratepair.GetRatepairSummaries;
@@ -36,6 +37,18 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class CatalystResponseContractTest {
 
     private final ObjectMapper objectMapper = new ObjectMapper();
+
+    @Test
+    void scenarioDetailReturnsBooleanActiveAndOmitsPolicySchedules() throws Exception {
+        var response = this.objectMapper.readValue("""
+            {"active":"false","policySchedules":[]}
+            """, GetScenario.Response.class);
+
+        var json = this.objectMapper.readTree(this.objectMapper.writeValueAsString(response));
+        assertTrue(json.get("active").isBoolean());
+        assertFalse(json.get("active").booleanValue());
+        assertFalse(json.has("policySchedules"));
+    }
 
     @Test
     void serializesAtomicFeePolicyCreationAndScheduleRequest() throws Exception {
