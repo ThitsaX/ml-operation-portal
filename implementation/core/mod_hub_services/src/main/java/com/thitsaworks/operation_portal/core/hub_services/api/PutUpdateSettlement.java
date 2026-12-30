@@ -15,6 +15,7 @@
  */
 package com.thitsaworks.operation_portal.core.hub_services.api;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.thitsaworks.operation_portal.core.hub_services.support.SettlementParticipant;
 import com.thitsaworks.operation_portal.core.hub_services.support.SettlementWindow;
@@ -23,8 +24,10 @@ import java.util.List;
 
 public class PutUpdateSettlement {
 
+    @JsonIgnoreProperties(ignoreUnknown = true)
     public record Request(List<SettlementParticipant> participants) {}
 
+    @JsonIgnoreProperties(ignoreUnknown = true)
     public record Response(
             @JsonProperty("id") String id,
             @JsonProperty("state") String state,
